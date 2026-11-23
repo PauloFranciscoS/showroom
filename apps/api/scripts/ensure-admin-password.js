@@ -74,6 +74,39 @@ async function ensureSignageDefaults(prisma, establishment) {
       },
     });
   }
+  await ensureSignageMedia(prisma, establishment);
+}
+
+/**
+ * Aponta a mídia do cliente para uma pasta própria no Cloudflare R2 (separada de
+ * outros clientes/produtos, ex.: a pasta do ArenaSport). Só age se vier por ambiente e
+ * ainda não houver mediaConfig (não sobrescreve ajustes feitos no painel). O segredo vai
+ * em texto puro: a API o cifra no arranque (SecretsMigrationService).
+ */
+async function ensureSignageMedia(prisma, establishment) {
+  if ((process.env.MEDIA_PROVIDER || '').trim().toLowerCase() !== 'cloudflare') return;
+  if (establishment.mediaConfig) return;
+  const accountId = (process.env.R2_ACCOUNT_ID || '').trim();
+  const bucket = (process.env.R2_BUCKET || '').trim();
+  const accessKeyId = (process.env.R2_ACCESS_KEY_ID || '').trim();
+  const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || '').trim();
+  const publicBaseUrl = (process.env.R2_PUBLIC_BASE_URL || '').trim();
+  // Pasta do cliente no bucket. Default = slug do estabelecimento (ex.: "josepan").
+  const folderPath = (process.env.MEDIA_FOLDER || establishment.slug || 'media').trim();
+  if (!accountId || !bucket || !accessKeyId || !secretAccessKey) {
+    console.warn('[ensure-admin-password] MEDIA_PROVIDER=cloudflare sem R2_* completos — mídia fica em disco até configurar no painel');
+    return;
+  }
+  await prisma.establishment.update({
+    where: { id: establishment.id },
+    data: {
+      mediaConfig: {
+        provider: 'cloudflare',
+        cloudflare: { accountId, bucket, accessKeyId, secretAccessKey, publicBaseUrl, folderPath },
+      },
+    },
+  });
+  console.log(`[ensure-admin-password] Mídia Cloudflare R2: bucket ${bucket}, pasta ${folderPath}`);
 }
 
 async function main() {
