@@ -15,6 +15,18 @@ Domínios (HTTP no proxy; Cloudflare Tunnel termina TLS):
 | `josepan.pfstech.com.br` | gateway (painel + API + socket.io) |
 | `tv-josepan.pfstech.com.br` | tv (TV da loja em `?mode=display`) |
 
+## Mídia no Cloudflare R2 (pasta separada do Sport)
+
+A mídia (imagens/vídeos) fica no R2, numa **pasta própria do cliente** — separada da pasta do Sport/ArenaSport. A separação vem do **prefixo/pasta**, não precisa de bucket novo.
+
+1. Cloudflare → R2 → anote o **Account ID**.
+2. Use o bucket que já existe (o do Sport) **ou** crie um novo. O JosePan grava em `MEDIA_FOLDER=josepan` (o Sport continua na pasta dele).
+3. **Manage API Tokens → Create API Token** (Object Read & Write) → gera **Access Key ID** e **Secret Access Key**.
+4. No bucket, **Settings → Public access (r2.dev)** → copie a URL `https://pub-xxxx.r2.dev` (a TV usa para abrir os vídeos).
+5. Esses valores entram como **secrets** no resource app (passo 3): `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL`.
+
+No 1º boot, o bootstrap grava a `mediaConfig` apontando para a pasta `josepan` (segredo é cifrado pela API no arranque). Depois dá para ajustar no painel em **Configuração → Mídia**. Sem os `R2_*`, a mídia fica em disco até ser configurada no painel.
+
 ## Ordem de deploy
 
 ### 1) Cloudflare Tunnel (no host)
@@ -35,7 +47,7 @@ Adicionar hostnames → `http://localhost:80`:
 2. Compose file: `/docker-compose.josepan.yml`
 3. Domínios: `gateway → http://josepan.pfstech.com.br`, `tv → http://tv-josepan.pfstech.com.br` (Redirect HTTP→HTTPS = Disabled)
 4. Advanced: ligar à **rede do `josepan-db`**
-5. Environment Variables: ver [`.env.josepan.example`](../.env.josepan.example). Obrigatórios: `POSTGRES_HOST`, `POSTGRES_PASSWORD` (= DB), `JWT_SECRET`, `JWT_REFRESH_SECRET`, `DATA_ENCRYPTION_KEY`, `ADMIN_PASSWORD`. Defaults de marca/vertical já vêm no compose (`PRODUCT_MODE=signage`, `BRAND_NAME=JosePan`).
+5. Environment Variables: ver [`.env.josepan.example`](../.env.josepan.example). Obrigatórios: `POSTGRES_HOST`, `POSTGRES_PASSWORD` (= DB), `JWT_SECRET`, `JWT_REFRESH_SECRET`, `DATA_ENCRYPTION_KEY`, `ADMIN_PASSWORD`. Mídia (secrets): `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE_URL`. Defaults já vêm no compose (`PRODUCT_MODE=signage`, `BRAND_NAME=JosePan`, `MEDIA_PROVIDER=cloudflare`, `MEDIA_FOLDER=josepan`).
 6. Deploy **depois** do Postgres estar Running
 
 ## Checklist pós-deploy
@@ -43,8 +55,9 @@ Adicionar hostnames → `http://localhost:80`:
 2. `josepan-app` Running (não em Restarting)
 3. `https://josepan.pfstech.com.br/api/health` → 200
 4. Login: `admin@josepan.local` / valor de `ADMIN_PASSWORD` → painel abre em **TVs divulgação** (sem menu de quadras)
-5. Abrir `https://tv-josepan.pfstech.com.br/?mode=display` → mostra código de pareamento com a marca **JosePan**
-6. No painel: TVs divulgação → parear a TV com o código → a playlist "Vitrine" aparece em tela cheia
+5. **Mídia**: enviar as peças de [`deploy/demo/josepan/`](../deploy/demo/josepan) → confirmar que aparecem (vão para a pasta `josepan` no R2) e montar a playlist **Vitrine**
+6. Abrir `https://tv-josepan.pfstech.com.br/?mode=display` → mostra código de pareamento com a marca **JosePan**
+7. No painel: TVs divulgação → parear a TV com o código → a playlist "Vitrine" aparece em tela cheia
 
 ## O que o `PRODUCT_MODE=signage` muda
 - Bootstrap cria o estabelecimento **sem quadras/modalidades**; cria a playlist **"Vitrine"** (padrão) e a **"TV da Loja"** prontas.
