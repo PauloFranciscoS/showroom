@@ -1,0 +1,16 @@
+{
+  "name": "@arenasport/control",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --port 3003 --host",
+    "build": "vite build",
+    "preview": "vite preview --port 3003 --host"
+  },
+  "devDependencies": {
+    "vite": "^6.2.2"
+  },
+  "dependencies": {
+    "@fontsource/outfit": "^5.3.0"
+  }
+}

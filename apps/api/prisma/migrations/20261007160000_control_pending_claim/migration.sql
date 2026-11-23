@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "pendingClaimId" TEXT;
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "pendingClaimName" TEXT;
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "pendingClaimColor" TEXT;
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "pendingClaimExpiresAt" TIMESTAMP(3);
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "handoffClaimId" TEXT;
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "handoffEpoch" INTEGER;
+ALTER TABLE "ControlSlot" ADD COLUMN IF NOT EXISTS "handoffExpiresAt" TIMESTAMP(3);

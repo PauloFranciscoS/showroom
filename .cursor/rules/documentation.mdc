@@ -1,0 +1,14 @@
+---
+description: Toda alteração de código deve atualizar a documentação correspondente
+alwaysApply: true
+---
+
+# Documentação obrigatória — ArenaSport
+
+Toda feature, bugfix ou alteração de contrato (REST, WebSocket, schema Prisma, regras de pontuação) **deve** atualizar na mesma entrega:
+
+1. O documento relevante em `docs/` (`architecture.md`, `domain.md`, `api.md`, `tv-client.md`, `admin.md`, `database.md`)
+2. A entrada em `docs/changelog.md`
+3. O `README.md` da raiz se o quick start ou comandos mudarem
+
+Não deixe documentação para depois. Mensagens de commit/PR devem indicar: "Docs atualizadas: …".

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Aplicação (não biblioteca): sem .d.ts — gerá-los para os tipos do Sentry/Prisma esgotava a memória no Docker.
+    "declaration": false,
+    "incremental": false
+  },
+  "exclude": ["node_modules", "dist", "prisma", "src/**/*.test.ts", "src/integration/**"]
+}

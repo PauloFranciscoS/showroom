@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="'Segoe UI',Arial,sans-serif">
+  <rect width="1280" height="720" fill="#FBF3E6"/>
+  <circle cx="640" cy="360" r="300" fill="#F3E2C7"/>
+  <text x="640" y="170" text-anchor="middle" fill="#8A5A2B" font-size="40" letter-spacing="4">CONFEITARIA</text>
+  <text x="640" y="330" text-anchor="middle" fill="#5A3A22" font-size="96" font-weight="800">Bolo do Dia</text>
+  <text x="640" y="430" text-anchor="middle" fill="#8A5A2B" font-size="48">Fatia generosa feita na hora</text>
+  <rect x="470" y="500" width="340" height="110" rx="55" fill="#C0472B"/>
+  <text x="640" y="573" text-anchor="middle" fill="#FFFFFF" font-size="56" font-weight="800">Fatia R$ 8,00</text>
+</svg>

@@ -1,0 +1,31 @@
+{
+  "name": "arenasport",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sistema de placar para arenas esportivas",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @arenasport/api",
+    "dev:admin": "npm run dev -w @arenasport/admin",
+    "dev:tv": "npm run dev -w @arenasport/tv",
+    "dev:control": "npm run dev -w @arenasport/control",
+    "build": "npm run build -w @arenasport/shared && npm run build -w @arenasport/api && npm run build -w @arenasport/admin && npm run build -w @arenasport/tv && npm run build -w @arenasport/control",
+    "build:shared": "npm run build -w @arenasport/shared",
+    "db:generate": "npm run prisma:generate -w @arenasport/api",
+    "db:migrate": "npm run prisma:migrate -w @arenasport/api",
+    "db:seed": "npm run prisma:seed -w @arenasport/api",
+    "test": "npm run test -w @arenasport/shared && npm run test -w @arenasport/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "test:e2e": "playwright test -c e2e/playwright.config.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

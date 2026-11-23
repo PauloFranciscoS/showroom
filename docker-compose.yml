@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: arenasport-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: arenasport
+      POSTGRES_PASSWORD: arenasport
+      POSTGRES_DB: arenasport
+    ports:
+      - "5432:5432"
+    volumes:
+      - arenasport_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arenasport -d arenasport"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: arenasport-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: arenasport
+      POSTGRES_PASSWORD: arenasport
+      POSTGRES_DB: arenasport
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      PORT: "3001"
+      CORS_ORIGIN: http://localhost:3000,http://localhost:3002,http://localhost:3003
+      CONTROL_BASE_URL: http://localhost:3003
+      MEDIA_DIR: /app/uploads
+    ports:
+      - "3001:3001"
+    volumes:
+      - arenasport_uploads:/app/uploads
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+    container_name: arenasport-admin
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    ports:
+      - "3000:3000"
+
+volumes:
+  arenasport_pg:
+  arenasport_uploads:

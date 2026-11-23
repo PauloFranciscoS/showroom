@@ -1,0 +1,121 @@
+# App da instância JosePan (sinalização digital) no Coolify.
+# É uma CÓPIA enxuta do docker-compose.coolify.yml para "uma instância por cliente":
+#   - PRODUCT_MODE=signage (sem quadras/placar) → sem serviço `control`
+#   - marca JosePan nos build args do admin e da TV
+#   - volume próprio (josepan_uploads), isolado da arena
+#
+# Postgres: suba à parte com docker-compose.postgres.yml como OUTRO resource
+# (POSTGRES_DB=josepan), no mesmo Project/Environment.
+#
+# Domínios no Coolify (HTTP no proxy; Cloudflare Tunnel termina TLS):
+#   gateway -> http://josepan.pfstech.com.br       (porta 80)
+#   tv      -> http://tv-josepan.pfstech.com.br     (porta 80)
+# Tunnel → http://localhost:80 | Redirect HTTP→HTTPS = Disabled
+#
+# Para o PRÓXIMO cliente: copie este arquivo e troque josepan → <cliente> e o BRAND_NAME.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:?set POSTGRES_HOST to Coolify Postgres hostname}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_USER: ${POSTGRES_USER:-arenasport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-josepan}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:?set DATA_ENCRYPTION_KEY (32+ caracteres)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@josepan.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD (12+ caracteres)}
+      # Vertical e identidade da empresa desta instância.
+      PRODUCT_MODE: ${PRODUCT_MODE:-signage}
+      ESTABLISHMENT_NAME: ${ESTABLISHMENT_NAME:-JosePan}
+      ESTABLISHMENT_SLUG: ${ESTABLISHMENT_SLUG:-josepan}
+      PORT: "3001"
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-production}
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://josepan.pfstech.com.br,https://tv-josepan.pfstech.com.br}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://josepan.pfstech.com.br}
+      ADMIN_PUBLIC_URL: ${ADMIN_PUBLIC_URL:-https://josepan.pfstech.com.br}
+      MEDIA_DIR: /app/uploads
+      MEDIA_ALLOWED_ROOTS: ${MEDIA_ALLOWED_ROOTS:-}
+    volumes:
+      - josepan_uploads:/app/uploads
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://josepan.pfstech.com.br}
+        NEXT_PUBLIC_BRAND_NAME: ${BRAND_NAME:-JosePan}
+        NEXT_PUBLIC_PRODUCT_MODE: ${PRODUCT_MODE:-signage}
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://josepan.pfstech.com.br}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:-http://api:3001}
+    expose:
+      - "3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Entrada pública: /socket.io + /api → Nest, restante → admin
+  gateway:
+    build:
+      context: ./deploy/gateway
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+      - admin
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/__health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  tv:
+    build:
+      context: .
+      dockerfile: apps/tv/Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://josepan.pfstech.com.br}
+        VITE_WS_URL: ${VITE_WS_URL:-https://josepan.pfstech.com.br}
+        VITE_BRAND_NAME: ${BRAND_NAME:-JosePan}
+        VITE_PRODUCT_MODE: ${PRODUCT_MODE:-signage}
+    restart: unless-stopped
+    depends_on:
+      - api
+      - gateway
+    expose:
+      - "80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/__health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  josepan_uploads:

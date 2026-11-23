@@ -1,0 +1,308 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { logout } from '@/lib/api';
+import { IconMenu, IconSidebarToggle, NavIcon } from '@/components/NavIcon';
+import { TopbarPulse } from '@/components/TopbarPulse';
+import { firstNameFrom } from '@/lib/court-alerts';
+import { resolveMediaUrl } from '@/lib/media-url';
+import { clearMeCache, fetchMe, type Me } from '@/lib/me';
+import { BRAND_NAME, HOME_PATH, PRODUCT_MODE } from '@/lib/brand';
+
+const SIDEBAR_KEY = 'arenasport_sidebar_collapsed';
+
+// `modes` restringe o item a certas verticais; ausente = aparece em todas.
+const NAV = [
+  { href: '/dashboard', label: 'Operação', group: 'principal', modes: ['arena'] },
+  { href: '/agenda', label: 'Agenda', group: 'principal', modes: ['arena'] },
+  { href: '/avaliacoes', label: 'Avaliações', group: 'principal', modes: ['arena'] },
+  { href: '/cadastros', label: 'Visão geral', group: 'cadastros', modes: ['arena'] },
+  { href: '/cadastros/courts', label: 'Quadras', group: 'cadastros', modes: ['arena'] },
+  { href: '/cadastros/game-types', label: 'Modalidades', group: 'cadastros', modes: ['arena'] },
+  { href: '/cadastros/media', label: 'Mídia', group: 'cadastros' },
+  { href: '/cadastros/displays', label: 'TVs divulgação', group: 'cadastros' },
+  {
+    href: '/users',
+    label: 'Usuários',
+    group: 'cadastros',
+    roles: ['owner', 'admin'] as const,
+  },
+  {
+    href: '/settings',
+    label: 'Configuração',
+    group: 'config',
+    roles: ['owner', 'admin'] as const,
+  },
+] as const;
+
+function canSee(item: (typeof NAV)[number], role?: Me['role']): boolean {
+  if ('modes' in item && item.modes && !(item.modes as readonly string[]).includes(PRODUCT_MODE)) {
+    return false;
+  }
+  if (!('roles' in item) || !item.roles) return true;
+  if (!role) return false;
+  return (item.roles as readonly string[]).includes(role);
+}
+
+function isAdminRole(role?: Me['role']) {
+  return role === 'owner' || role === 'admin';
+}
+
+function crumbFor(pathname: string) {
+  const b = BRAND_NAME;
+  if (pathname.startsWith('/courts/')) return `${b} / Operação / Quadra`;
+  if (pathname.startsWith('/agenda')) return `${b} / Agenda`;
+  if (pathname.startsWith('/cadastros/courts')) return `${b} / Cadastros / Quadras`;
+  if (pathname.startsWith('/cadastros/game-types')) return `${b} / Cadastros / Modalidades`;
+  if (pathname.startsWith('/cadastros/media') || pathname.startsWith('/cadastros/playlists'))
+    return `${b} / Cadastros / Mídia`;
+  if (pathname.startsWith('/cadastros/displays')) return `${b} / Cadastros / TVs divulgação`;
+  if (pathname.startsWith('/cadastros')) return `${b} / Cadastros`;
+  if (pathname.startsWith('/avaliacoes')) return `${b} / Avaliações`;
+  if (pathname.startsWith('/settings')) return `${b} / Configuração`;
+  if (pathname.startsWith('/users')) return `${b} / Cadastros / Usuários`;
+  return PRODUCT_MODE === 'signage' ? `${b} / Cadastros / TVs divulgação` : `${b} / Operação`;
+}
+
+export function AppShell({
+  children,
+  establishmentName,
+  userName,
+  subtitle,
+}: {
+  children: React.ReactNode;
+  establishmentName?: string;
+  userName?: string;
+  subtitle?: string;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [me, setMe] = useState<Me | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      setSidebarCollapsed(localStorage.getItem(SIDEBAR_KEY) === '1');
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function toggleSidebarCollapsed() {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, next ? '1' : '0');
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    fetchMe()
+      .then(setMe)
+      .catch(() => setMe(null));
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const role = me?.role;
+  const displayEst = establishmentName || me?.establishment.name || 'Estabelecimento';
+  const displayUser = userName || me?.name || 'Operador';
+  const admin = isAdminRole(role);
+  const logoUrl = resolveMediaUrl(me?.establishment.logoUrl);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.title = `${displayEst} · ${BRAND_NAME}`;
+    const href = logoUrl || '/favicon.ico';
+    let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = href;
+  }, [displayEst, logoUrl]);
+
+  function navClass(href: string) {
+    if (href === '/dashboard') {
+      return pathname === '/dashboard' || pathname.startsWith('/courts/') ? 'active' : undefined;
+    }
+    if (href === '/cadastros') {
+      return pathname === '/cadastros' ? 'active' : undefined;
+    }
+    return pathname === href || pathname.startsWith(`${href}/`) ? 'active' : undefined;
+  }
+
+  const principalItems = NAV.filter((i) => i.group === 'principal' && canSee(i, role));
+  const cadastroItems = NAV.filter((i) => i.group === 'cadastros' && canSee(i, role));
+  const configItems = admin ? NAV.filter((i) => i.group === 'config' && canSee(i, role)) : [];
+
+  const sidebar = (
+    <>
+      <div className="erp-brand">
+        <div className="erp-brand-row">
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img className="erp-brand-logo" src={logoUrl} alt="" />
+          ) : null}
+          <div style={{ minWidth: 0 }}>
+            <Link href={HOME_PATH}>{BRAND_NAME}</Link>
+            <span className="erp-brand-sub" style={{ display: 'block' }}>
+              {displayEst}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <nav className="erp-nav" aria-label="Menu principal">
+        {principalItems.length ? (
+          <>
+            <p className="erp-nav-label">Principal</p>
+            {principalItems.map((item) => (
+              <Link key={item.href} href={item.href} className={navClass(item.href)}>
+                <NavIcon href={item.href} />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </>
+        ) : null}
+
+        {cadastroItems.length ? (
+          <>
+            <p className="erp-nav-label">Cadastros</p>
+            {cadastroItems.map((item) => (
+              <Link key={item.href} href={item.href} className={navClass(item.href)}>
+                <NavIcon href={item.href} />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </>
+        ) : null}
+
+        {configItems.length ? (
+          <>
+            <p className="erp-nav-label">Configuração</p>
+            {configItems.map((item) => (
+              <Link key={item.href} href={item.href} className={navClass(item.href)}>
+                <NavIcon href={item.href} />
+                <span>{item.label}</span>
+              </Link>
+            ))}
+          </>
+        ) : null}
+      </nav>
+
+      <div className="erp-sidebar-foot">
+        <div className="erp-user">
+          <strong>{firstNameFrom(displayUser) || displayUser}</strong>
+          <span className="muted">{admin ? 'Administrador' : 'Operador'}</span>
+        </div>
+        <button
+          className="btn secondary btn-sm"
+          type="button"
+          onClick={async () => {
+            clearMeCache();
+            await logout();
+            router.push('/login');
+          }}
+        >
+          Sair
+        </button>
+      </div>
+    </>
+  );
+
+  const shellClass = [
+    'erp-shell',
+    menuOpen ? 'menu-open' : '',
+    sidebarCollapsed ? 'sidebar-collapsed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div className={shellClass}>
+      <a className="skip-link" href="#conteudo">
+        Ir para o conteúdo
+      </a>
+      <aside className="erp-sidebar" id="erp-sidebar">
+        {sidebar}
+      </aside>
+
+      {menuOpen ? (
+        <button
+          type="button"
+          className="erp-backdrop"
+          aria-label="Fechar menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
+
+      <div className="erp-drawer" aria-hidden={!menuOpen}>
+        {sidebar}
+      </div>
+
+      <div className="erp-main">
+        <header className="erp-topbar">
+          <div className="erp-topbar-start">
+            <div className="erp-topbar-tools" aria-label="Controles do layout">
+              <button
+                type="button"
+                className="erp-toolbar-btn erp-menu-btn-mobile"
+                aria-expanded={menuOpen}
+                aria-controls="erp-sidebar"
+                aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+                onClick={() => setMenuOpen((v) => !v)}
+              >
+                <IconMenu />
+              </button>
+              <button
+                type="button"
+                className="erp-toolbar-btn erp-sidebar-collapse-btn"
+                aria-pressed={sidebarCollapsed}
+                aria-label={sidebarCollapsed ? 'Mostrar menu lateral' : 'Ocultar menu lateral'}
+                title={sidebarCollapsed ? 'Mostrar menu lateral' : 'Ocultar menu lateral'}
+                onClick={toggleSidebarCollapsed}
+              >
+                <IconSidebarToggle collapsed={sidebarCollapsed} />
+              </button>
+            </div>
+            <div className="erp-topbar-brand">
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="erp-topbar-logo" src={logoUrl} alt="" />
+              ) : null}
+              <div>
+                <p className="erp-crumb muted">{crumbFor(pathname)}</p>
+                {subtitle ? <h1 className="erp-title">{subtitle}</h1> : null}
+              </div>
+            </div>
+          </div>
+          <TopbarPulse
+            userLabel={displayUser}
+            userRoleLabel={admin ? 'Administrador' : 'Operador'}
+          />
+        </header>
+        <main id="conteudo" className="erp-content">{children}</main>
+      </div>
+    </div>
+  );
+}

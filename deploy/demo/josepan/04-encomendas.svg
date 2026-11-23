@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="'Segoe UI',Arial,sans-serif">
+  <rect width="1280" height="720" fill="#2E7D46"/>
+  <text x="640" y="170" text-anchor="middle" fill="#CDEBD4" font-size="36" letter-spacing="5">ENCOMENDAS</text>
+  <text x="640" y="320" text-anchor="middle" fill="#FFFFFF" font-size="88" font-weight="800">Bolos e Salgados</text>
+  <text x="640" y="415" text-anchor="middle" fill="#FFFFFF" font-size="88" font-weight="800">para sua festa</text>
+  <text x="640" y="505" text-anchor="middle" fill="#CDEBD4" font-size="46">Faça seu pedido pelo WhatsApp</text>
+  <rect x="390" y="555" width="500" height="110" rx="55" fill="#FFFFFF"/>
+  <text x="640" y="628" text-anchor="middle" fill="#2E7D46" font-size="56" font-weight="800">(48) 98455-0438</text>
+</svg>

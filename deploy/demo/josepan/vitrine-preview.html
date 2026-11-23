@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JosePan · TV da Loja (preview)</title>
+<style>
+  :root { --warm:#E08A2B; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0e1510; font-family: 'Segoe UI', Arial, sans-serif; }
+  .tv { position: relative; width: 100vw; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; background: #12201a; }
+  header.bar { display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 34px; color: #FBF3E6; background: rgba(0,0,0,.25); flex: 0 0 auto; }
+  .brand { font-size: clamp(22px, 3vw, 40px); font-weight: 800; letter-spacing: .5px; }
+  .brand small { display:block; font-size: .42em; font-weight: 600; color:#E7C79B; letter-spacing:2px; }
+  .live { display:flex; align-items:center; gap:10px; font-size: clamp(12px,1.4vw,18px); color:#CDEBD4; }
+  .dot { width:12px; height:12px; border-radius:50%; background:#43d675; box-shadow:0 0 12px #43d675; }
+  .stage { position: relative; flex: 1 1 auto; background:#FBF3E6; }
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+  .slide.active { opacity: 1; }
+  .slide svg { width: 100%; height: 100%; display: block; }
+  .progress { position:absolute; left:0; bottom:0; height:6px; background:var(--warm); width:0%; z-index:3; }
+  footer.ticker { flex: 0 0 auto; background:#5A3A22; color:#FBF3E6; padding:16px 0;
+    font-size: clamp(16px,2vw,28px); white-space:nowrap; overflow:hidden; }
+  footer.ticker span { display:inline-block; padding-left:100%; animation: marquee 18s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0);} to { transform: translateX(-100%);} }
+  .hint { position:absolute; top:12px; left:12px; z-index:5; background:rgba(0,0,0,.55); color:#fff;
+    font-size:12px; padding:6px 10px; border-radius:8px; opacity:.8; }
+</style>
+</head>
+<body>
+  <div class="tv">
+    <div class="hint">Preview — pressione F11 para tela cheia</div>
+    <header class="bar">
+      <div class="brand">JosePan<small>PANIFICADORA E CONFEITARIA</small></div>
+      <div class="live"><span class="dot"></span> TV da Loja · ao vivo</div>
+    </header>
+    <div class="stage" id="stage">
+      <div class="slide active">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" font-family="'Segoe UI',Arial,sans-serif">
+          <rect width="1280" height="720" fill="#FBF3E6"/>
+          <rect x="0" y="0" width="1280" height="18" fill="#E08A2B"/>
+          <rect x="0" y="702" width="1280" height="18" fill="#E08A2B"/>
+          <text x="640" y="150" text-anchor="middle" fill="#8A5A2B" font-size="34" letter-spacing="6">PANIFICADORA E CONFEITARIA</text>
+          <text x="640" y="230" text-anchor="middle" fill="#5A3A22" font-size="72" font-weight="800">JOSEPAN</text>
+          <text x="640" y="380" text-anchor="middle" fill="#5A3A22" font-size="88" font-weight="800">Pão Francês Quentinho</text>
+          <text x="640" y="470" text-anchor="middle" fill="#8A5A2B" font-size="44">Saindo do forno às 7h · 12h · 17h</text>
+          <rect x="400" y="520" width="480" height="110" rx="55" fill="#E08A2B"/>
+          <text x="640" y="593" text-anchor="middle" fill="#FFFFFF" font-size="52" font-weight="800">R$ 0,75 a unidade</text>
+        </svg>
+      </div>
+      <div class="slide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" font-family="'Segoe UI',Arial,sans-serif">
+          <rect width="1280" height="720" fill="#5A3A22"/>
+          <text x="640" y="150" text-anchor="middle" fill="#E7C79B" font-size="34" letter-spacing="6">JOSEPAN · SÃO JOSÉ</text>
+          <text x="640" y="300" text-anchor="middle" fill="#FBF3E6" font-size="96" font-weight="800">Café da Manhã</text>
+          <text x="640" y="400" text-anchor="middle" fill="#FBF3E6" font-size="96" font-weight="800">Completo</text>
+          <text x="640" y="490" text-anchor="middle" fill="#E7C79B" font-size="42">Café, pão na chapa, queijo e suco</text>
+          <rect x="420" y="540" width="440" height="120" rx="60" fill="#E08A2B"/>
+          <text x="640" y="620" text-anchor="middle" fill="#FFFFFF" font-size="64" font-weight="800">R$ 19,90</text>
+        </svg>
+      </div>
+      <div class="slide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" font-family="'Segoe UI',Arial,sans-serif">
+          <rect width="1280" height="720" fill="#FBF3E6"/>
+          <circle cx="640" cy="360" r="300" fill="#F3E2C7"/>
+          <text x="640" y="170" text-anchor="middle" fill="#8A5A2B" font-size="40" letter-spacing="4">CONFEITARIA</text>
+          <text x="640" y="330" text-anchor="middle" fill="#5A3A22" font-size="96" font-weight="800">Bolo do Dia</text>
+          <text x="640" y="430" text-anchor="middle" fill="#8A5A2B" font-size="48">Fatia generosa feita na hora</text>
+          <rect x="470" y="500" width="340" height="110" rx="55" fill="#C0472B"/>
+          <text x="640" y="573" text-anchor="middle" fill="#FFFFFF" font-size="56" font-weight="800">Fatia R$ 8,00</text>
+        </svg>
+      </div>
+      <div class="slide">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" font-family="'Segoe UI',Arial,sans-serif">
+          <rect width="1280" height="720" fill="#2E7D46"/>
+          <text x="640" y="170" text-anchor="middle" fill="#CDEBD4" font-size="36" letter-spacing="5">ENCOMENDAS</text>
+          <text x="640" y="320" text-anchor="middle" fill="#FFFFFF" font-size="88" font-weight="800">Bolos e Salgados</text>
+          <text x="640" y="415" text-anchor="middle" fill="#FFFFFF" font-size="88" font-weight="800">para sua festa</text>
+          <text x="640" y="505" text-anchor="middle" fill="#CDEBD4" font-size="46">Faça seu pedido pelo WhatsApp</text>
+          <rect x="390" y="555" width="500" height="110" rx="55" fill="#FFFFFF"/>
+          <text x="640" y="628" text-anchor="middle" fill="#2E7D46" font-size="56" font-weight="800">(48) 98455-0438</text>
+        </svg>
+      </div>
+      <div class="progress" id="progress"></div>
+    </div>
+    <footer class="ticker">
+      <span>Bem-vindo à JosePan &nbsp;•&nbsp; Pães quentinhos a cada hora &nbsp;•&nbsp; Encomendas pelo WhatsApp (48) 98455-0438 &nbsp;•&nbsp; Aberto todos os dias</span>
+    </footer>
+  </div>
+<script>
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var progress = document.getElementById('progress');
+  var i = 0, DURATION = 6000, t0 = Date.now();
+  function show(n){ slides.forEach(function(s,k){ s.classList.toggle('active', k===n); }); }
+  function tick(){
+    var el = (Date.now()-t0)/DURATION;
+    progress.style.width = Math.min(100, el*100) + '%';
+    if (el >= 1){ i=(i+1)%slides.length; show(i); t0=Date.now(); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>

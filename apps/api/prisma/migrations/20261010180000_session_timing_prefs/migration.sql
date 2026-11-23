@@ -1,0 +1,2 @@
+ALTER TABLE "Establishment" ADD COLUMN "sessionGraceMin" INTEGER NOT NULL DEFAULT 5;
+ALTER TABLE "Establishment" ADD COLUMN "preGameLeadMin" INTEGER NOT NULL DEFAULT 15;

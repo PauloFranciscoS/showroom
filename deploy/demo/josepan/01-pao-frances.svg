@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="'Segoe UI',Arial,sans-serif">
+  <rect width="1280" height="720" fill="#FBF3E6"/>
+  <rect x="0" y="0" width="1280" height="18" fill="#E08A2B"/>
+  <rect x="0" y="702" width="1280" height="18" fill="#E08A2B"/>
+  <text x="640" y="150" text-anchor="middle" fill="#8A5A2B" font-size="34" letter-spacing="6">PANIFICADORA E CONFEITARIA</text>
+  <text x="640" y="230" text-anchor="middle" fill="#5A3A22" font-size="72" font-weight="800">JOSEPAN</text>
+  <text x="640" y="380" text-anchor="middle" fill="#5A3A22" font-size="88" font-weight="800">Pão Francês Quentinho</text>
+  <text x="640" y="470" text-anchor="middle" fill="#8A5A2B" font-size="44">Saindo do forno às 7h · 12h · 17h</text>
+  <rect x="440" y="520" width="400" height="110" rx="55" fill="#E08A2B"/>
+  <text x="640" y="593" text-anchor="middle" fill="#FFFFFF" font-size="56" font-weight="800">R$ 0,75 a unidade</text>
+</svg>

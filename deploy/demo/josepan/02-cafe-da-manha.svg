@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" font-family="'Segoe UI',Arial,sans-serif">
+  <rect width="1280" height="720" fill="#5A3A22"/>
+  <text x="640" y="150" text-anchor="middle" fill="#E7C79B" font-size="34" letter-spacing="6">JOSEPAN · SÃO JOSÉ</text>
+  <text x="640" y="300" text-anchor="middle" fill="#FBF3E6" font-size="96" font-weight="800">Café da Manhã</text>
+  <text x="640" y="400" text-anchor="middle" fill="#FBF3E6" font-size="96" font-weight="800">Completo</text>
+  <text x="640" y="490" text-anchor="middle" fill="#E7C79B" font-size="42">Café, pão na chapa, queijo e suco</text>
+  <rect x="420" y="540" width="440" height="120" rx="60" fill="#E08A2B"/>
+  <text x="640" y="620" text-anchor="middle" fill="#FFFFFF" font-size="64" font-weight="800">R$ 19,90</text>
+</svg>

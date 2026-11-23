@@ -1,0 +1,478 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  owner
+  admin
+  operator
+}
+
+enum CourtStatus {
+  idle
+  active
+  paused
+}
+
+enum ConnectionStatus {
+  online
+  offline
+}
+
+enum SessionStatus {
+  scheduled
+  active
+  paused
+  ended
+}
+
+enum MatchStatus {
+  pending
+  active
+  finished
+}
+
+enum ControlSide {
+  A
+  B
+}
+
+enum BookingStatus {
+  scheduled
+  checked_in
+  cancelled
+  no_show
+  completed
+}
+
+enum BookingSource {
+  internal
+  api
+}
+
+enum NotificationChannel {
+  email
+  whatsapp
+}
+
+enum NotificationStatus {
+  pending
+  /// Reclamada por um worker (claim com FOR UPDATE SKIP LOCKED); volta a pending se o lockedAt expirar
+  processing
+  sent
+  failed
+  cancelled
+}
+
+model Establishment {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  /// URL do logo (favicon / sidebar / topbar)
+  logoUrl        String?
+  apiKey         String?  @unique
+  timezone       String   @default("America/Sao_Paulo")
+  businessHours  Json?
+  contactEmail   String?
+  /// SMTP do estabelecimento: { enabled, host, port, secure, user, password, from, fromName?, replyTo? }
+  emailConfig    Json?
+  /// { provider: local|s3|network|gdrive|cloudflare, … }
+  mediaConfig    Json?
+  /// WhatsApp: { provider: openwa|meta|log, baseUrl?, apiKey?, sessionId?, reminderEnabled?, feedbackEnabled?, reminderText?, feedbackText? }
+  whatsappConfig Json?
+  /// Inicia CourtSession automaticamente quando chega startsAt da reserva
+  autoStartSessions Boolean @default(true)
+  /// Minutos após endsAt da sessão antes de encerrar e libertar os controlos (default 5)
+  sessionGraceMin   Int     @default(5)
+  /// Minutos antes de startsAt da reserva em que a TV sai do vídeo ecrã inteiro e mostra placar/QR
+  preGameLeadMin    Int     @default(15)
+  /// Playlist de propaganda padrão (quadra em broadcast e TVs de divulgação sem playlist própria)
+  defaultPlaylistId String?
+  defaultPlaylist   Playlist? @relation("EstablishmentDefaultPlaylist", fields: [defaultPlaylistId], references: [id], onDelete: SetNull)
+  /// Textos do rodapé na TV da quadra sem horário (linhas ou separador | / dois espaços)
+  broadcastTickerMessage String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users              User[]
+  courts             Court[]
+  gameTypes          GameType[]
+  mediaAssets        MediaAsset[]
+  bookings           Booking[]
+  displayScreens     DisplayScreen[]
+  playlists          Playlist[]
+  notificationOutbox NotificationOutbox[]
+  feedbackRequests   FeedbackRequest[]
+  auditLogs          AuditLog[]
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  passwordHash    String
+  name            String
+  role            UserRole      @default(operator)
+  /// Incrementado no logout e na troca de senha: tokens emitidos antes deixam de valer
+  tokenVersion    Int           @default(0)
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Court {
+  id              String        @id @default(cuid())
+  name            String
+  status          CourtStatus   @default(idle)
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  defaultGameTypeId String?
+  defaultGameType GameType?     @relation("CourtDefaultGameType", fields: [defaultGameTypeId], references: [id])
+  /// Arquivada (tem histórico): some das listas, mas reservas/partidas antigas ficam
+  archivedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  tvDevice        TvDevice?
+  controlSlots    ControlSlot[]
+  sessions        CourtSession[]
+  matches         Match[]
+  layout          DisplayLayout?
+  tickerItems     TickerItem[]
+  mediaAssetId    String?
+  mediaAsset      MediaAsset?   @relation(fields: [mediaAssetId], references: [id])
+  /// Playlist da área de vídeo da TV de quadra (exclui o vídeo único)
+  playlistId      String?
+  playlist        Playlist?     @relation(fields: [playlistId], references: [id], onDelete: SetNull)
+  bookings        Booking[]
+
+  @@index([establishmentId])
+  @@index([playlistId])
+}
+
+model TvDevice {
+  id               String           @id @default(cuid())
+  courtId          String           @unique
+  court            Court            @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  pairingCode      String?          @unique
+  deviceToken      String           @unique
+  connectionStatus ConnectionStatus @default(offline)
+  lastSeenAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model GameType {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  slug            String
+  rules           Json
+  /// Arquivada (usada em partidas antigas)
+  archivedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  courtsAsDefault Court[]       @relation("CourtDefaultGameType")
+  matches         Match[]
+
+  @@unique([establishmentId, slug])
+}
+
+model CourtSession {
+  id           String        @id @default(cuid())
+  courtId      String
+  court        Court         @relation(fields: [courtId], references: [id], onDelete: NoAction)
+  status       SessionStatus @default(scheduled)
+  startedAt    DateTime?
+  endsAt       DateTime?
+  pausedAt     DateTime?
+  pausedRemainingMs Int?
+  durationMin  Int
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  matches      Match[]
+  booking      Booking?
+
+  @@index([courtId, status])
+  @@index([status, endsAt])
+}
+
+model Booking {
+  id              String         @id @default(cuid())
+  establishmentId String
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  courtId         String
+  court           Court          @relation(fields: [courtId], references: [id], onDelete: NoAction)
+  startsAt        DateTime
+  endsAt          DateTime
+  customerName    String
+  customerPhone   String?
+  customerEmail   String?
+  notes           String?
+  status          BookingStatus  @default(scheduled)
+  source          BookingSource  @default(internal)
+  externalId      String?
+  courtSessionId  String?        @unique
+  courtSession    CourtSession?  @relation(fields: [courtSessionId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  notifications   NotificationOutbox[]
+  feedbackRequest FeedbackRequest?
+
+  @@unique([establishmentId, externalId])
+  @@index([establishmentId, startsAt])
+  @@index([courtId, startsAt, endsAt])
+  @@index([courtId, status])
+}
+
+model Playlist {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  /// Rodapé na TV (modo propaganda) — linhas ou separadores | / dois espaços
+  tickerMessage   String?
+  /// [{ kind: media|youtube|url, mediaAssetId?, url?, title?, durationSec? }]
+  items           Json          @default("[]")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  displays        DisplayScreen[]
+  courts          Court[]
+  defaultForEstablishments Establishment[] @relation("EstablishmentDefaultPlaylist")
+
+  @@index([establishmentId])
+}
+
+model DisplayScreen {
+  id               String           @id @default(cuid())
+  establishmentId  String
+  establishment    Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name             String
+  deviceToken      String?          @unique
+  pairingCode      String?
+  connectionStatus ConnectionStatus @default(offline)
+  lastSeenAt       DateTime?
+  message          String?
+  /// Lista ordenada de MediaAsset.id (legado; preferir playlistId)
+  playlist         Json             @default("[]")
+  playlistId       String?
+  playlistRef      Playlist?        @relation(fields: [playlistId], references: [id], onDelete: SetNull)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([establishmentId])
+  @@index([playlistId])
+}
+
+model NotificationOutbox {
+  id              String              @id @default(cuid())
+  establishmentId String
+  establishment   Establishment       @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  bookingId       String?
+  booking         Booking?            @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  channel         NotificationChannel
+  templateKey     String
+  to              String
+  payload         Json
+  scheduledFor    DateTime
+  status          NotificationStatus  @default(pending)
+  attempts        Int                 @default(0)
+  lastError       String?
+  idempotencyKey  String              @unique
+  sentAt          DateTime?
+  lockedAt        DateTime?
+  /// Identifica a reivindicação do worker: só quem reclamou pode fechar a linha
+  claimId         String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([status, scheduledFor])
+  @@index([establishmentId, status])
+  @@index([bookingId])
+}
+
+model FeedbackRequest {
+  id              String         @id @default(cuid())
+  establishmentId String
+  establishment   Establishment  @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  bookingId       String         @unique
+  booking         Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  token           String         @unique
+  expiresAt       DateTime
+  environmentScore Int?
+  systemScore     Int?
+  comment         String?
+  submittedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([establishmentId, createdAt])
+}
+
+model Match {
+  id           String      @id @default(cuid())
+  courtId      String
+  court        Court       @relation(fields: [courtId], references: [id], onDelete: NoAction)
+  sessionId    String?
+  session      CourtSession? @relation(fields: [sessionId], references: [id])
+  gameTypeId   String
+  gameType     GameType    @relation(fields: [gameTypeId], references: [id])
+  status       MatchStatus @default(pending)
+  sideALabel   String      @default("Lado A")
+  sideBLabel   String      @default("Lado B")
+  score        Json
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  scoreEvents  ScoreEvent[]
+
+  @@index([courtId, status])
+  @@index([sessionId])
+}
+
+model ControlSlot {
+  id          String      @id @default(cuid())
+  courtId     String
+  court       Court       @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  side        ControlSide
+  displayName String?
+  color       String?
+  claimEpoch  Int         @default(0)
+  /// Pedido de take-over aguardando liberação do aparelho atual
+  pendingClaimId        String?
+  pendingClaimName      String?
+  pendingClaimColor     String?
+  pendingClaimExpiresAt DateTime?
+  /// Após aprovar: o pedido recebe o claimEpoch via este handoff
+  handoffClaimId        String?
+  handoffEpoch          Int?
+  handoffExpiresAt      DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  tokens    ControlToken[]
+
+  @@unique([courtId, side])
+}
+
+model ControlToken {
+  id        String      @id @default(cuid())
+  slotId    String
+  slot      ControlSlot @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  token     String      @unique
+  active    Boolean     @default(true)
+  sessionId String?
+  createdAt DateTime    @default(now())
+  revokedAt DateTime?
+
+  @@index([slotId, active])
+  @@index([sessionId])
+}
+
+model DisplayLayout {
+  id        String   @id @default(cuid())
+  courtId   String   @unique
+  court     Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  config    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TickerItem {
+  id        String   @id @default(cuid())
+  courtId   String
+  court     Court    @relation(fields: [courtId], references: [id], onDelete: Cascade)
+  text      String
+  order     Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courtId, active])
+}
+
+model MediaAsset {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  filename        String
+  mimeType        String
+  url             String
+  /// URL original se importada da internet
+  sourceUrl       String?
+  storageProvider String        @default("local")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  courts          Court[]
+}
+
+model AuditLog {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  actorUserId     String?
+  actorEmail      String?
+  action          String
+  entityType      String
+  entityId        String?
+  summary         String
+  before          Json?
+  after           Json?
+  createdAt       DateTime      @default(now())
+
+  @@index([establishmentId, createdAt])
+  @@index([entityType, entityId])
+  @@index([establishmentId, entityType, createdAt])
+  @@index([createdAt])
+}
+
+model ScoreEvent {
+  id             String   @id @default(cuid())
+  matchId        String
+  match          Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  side           ControlSide
+  action         String
+  idempotencyKey String?  @unique
+  payload        Json?
+  createdAt      DateTime @default(now())
+
+  @@index([matchId])
+  @@index([createdAt])
+}
+
+model ResetIntent {
+  id        String   @id @default(cuid())
+  courtId   String   @unique
+  sideA     Boolean  @default(false)
+  sideB     Boolean  @default(false)
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model PairingRequest {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  socketHint  String?
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime @default(now())
+}
+
+/// Lease de workers periódicos (um executor entre réplicas da API)
+model WorkerLease {
+  name        String   @id
+  holder      String
+  lockedUntil DateTime
+}

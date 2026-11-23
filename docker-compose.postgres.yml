@@ -1,0 +1,56 @@
+# PostgreSQL isolado para Coolify (resource separado da aplicação).
+# No Coolify: New Resource → Docker Compose → arquivo /docker-compose.postgres.yml
+# Sem domínio público. Rede interna do destination (mesma do app).
+#
+# Imagem: postgres:16-alpine
+# Secrets obrigatórios no Coolify: POSTGRES_PASSWORD
+# Opcionais: POSTGRES_USER (default arenasport), POSTGRES_DB (default arenasport)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-arenasport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-arenasport}
+    volumes:
+      - arenasport_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Sem ports públicos: só rede Docker do Coolify (app conecta por hostname interno)
+
+  # Backup cifrado (GPG/AES-256) a cada 6 h para S3/R2, retenção 14 dias.
+  # Restauro: docs/operacao.md. Sem BACKUP_PASSPHRASE/S3_BUCKET o serviço fica parado (unhealthy) e avisa no log.
+  backup:
+    build:
+      context: ./deploy/backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-arenasport}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-arenasport}
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_TARGET: ${BACKUP_TARGET:-s3}
+      S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+      S3_PREFIX: ${BACKUP_S3_PREFIX:-arenasport/db}
+      S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${BACKUP_S3_REGION:-auto}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-21600}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      # Cópia local adicional quando BACKUP_TARGET=local (não substitui a cópia fora do servidor)
+      - arenasport_backups:/backups
+
+volumes:
+  arenasport_pg:
+  arenasport_backups:

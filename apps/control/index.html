@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Controle ArenaSport</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <section id="setup" class="setup">
+        <header>
+          <h1 id="setup-title">Seu controle</h1>
+          <p id="setup-subtitle" class="muted">O nome e a cor aparecem no placar.</p>
+        </header>
+        <form id="claim-form" class="claim-form">
+          <label class="field-label" for="player-name">Seu nome</label>
+          <input
+            id="player-name"
+            class="field-input"
+            maxlength="40"
+            minlength="2"
+            placeholder="Ex.: Ana"
+            required
+            autocomplete="nickname"
+          />
+
+          <p class="field-label">Sua cor</p>
+          <div id="color-grid" class="color-grid" role="listbox" aria-label="Cores"></div>
+          <input type="hidden" id="player-color" value="#2f9e6b" />
+
+          <button id="btn-claim" class="btn claim" type="submit">Entrar</button>
+          <p id="setup-status" class="status"></p>
+        </form>
+      </section>
+
+      <section id="waiting" class="setup hidden">
+        <header>
+          <h1>Aguardando liberação</h1>
+          <p id="waiting-text" class="muted">
+            Peça a quem já está no controle para liberar este celular.
+          </p>
+        </header>
+        <p id="waiting-status" class="status"></p>
+        <button id="btn-cancel-wait" class="btn reset" type="button">Cancelar</button>
+      </section>
+
+      <section id="pad" class="pad hidden">
+        <header>
+          <h1 id="title">Controle</h1>
+          <p id="subtitle" class="muted">Carregando…</p>
+        </header>
+        <div id="transfer-banner" class="transfer-banner hidden" role="status">
+          <p id="transfer-text" class="transfer-text"></p>
+          <div class="transfer-actions">
+            <button id="btn-approve-transfer" class="btn plus" type="button">Liberar</button>
+            <button id="btn-deny-transfer" class="btn reset" type="button">Recusar</button>
+          </div>
+        </div>
+        <section class="score">
+          <div class="big" id="points">—</div>
+          <div class="muted" id="meta"></div>
+        </section>
+        <section class="actions">
+          <button id="btn-plus" class="btn plus" type="button" aria-label="Somar ponto">+</button>
+          <button id="btn-minus" class="btn minus" type="button" aria-label="Tirar ponto">−</button>
+          <button id="btn-reset" class="btn reset" type="button">Reset</button>
+          <button id="btn-disconnect" class="btn disconnect" type="button">Desconectar</button>
+        </section>
+        <p id="status" class="status"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

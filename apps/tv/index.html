@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ArenaSport TV</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="pairing" class="screen">
+        <div class="pairing-box">
+          <div class="pairing-copy">
+            <h1>ArenaSport</h1>
+            <p id="pairing-help">No painel, abra a quadra e digite este código para ligar a TV.</p>
+          </div>
+          <div class="pairing-code-panel">
+            <div>
+              <div id="pairing-code" class="code">------</div>
+              <p id="pairing-status" class="pairing-status">Gerando código…</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="lobby" class="screen hidden">
+        <div class="lobby-frame">
+          <header class="lobby-top">
+            <strong id="lobby-name">Divulgação</strong>
+            <span id="lobby-conn" class="dot offline"></span>
+          </header>
+          <div class="lobby-media">
+            <video id="lobby-video" playsinline loop></video>
+            <img id="lobby-image" class="hidden" alt="" />
+            <iframe
+              id="lobby-youtube"
+              class="hidden"
+              title="YouTube"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+            <div id="lobby-empty" class="lobby-empty">Aguardando playlist…</div>
+            <button type="button" id="lobby-audio-hint" class="lobby-audio-hint hidden">
+              Toque para ativar o som
+            </button>
+          </div>
+          <footer id="lobby-message" class="lobby-message ticker hidden">
+            <div id="lobby-ticker-track" class="ticker-track"></div>
+          </footer>
+        </div>
+      </section>
+
+      <section id="display" class="screen hidden">
+        <div id="frame" class="frame">
+          <div id="session-alert" class="session-alert hidden" role="status" aria-live="polite">
+            <p id="session-alert-text">Faltam 10 minutos para o encerramento</p>
+          </div>
+          <header class="topbar">
+            <div>
+              <strong id="court-name">Quadra</strong>
+              <span id="conn" class="dot offline" title="conexão"></span>
+            </div>
+            <div class="topbar-schedule">
+              <span id="session-booking" class="session-booking hidden"></span>
+              <div id="timer" class="timer hidden">--:--</div>
+            </div>
+          </header>
+
+          <div id="main-grid" class="main-grid">
+            <div id="scoreboard" class="scoreboard">
+              <div class="side">
+                <div class="label" id="label-a">Lado A</div>
+                <div class="points" id="points-a">0</div>
+                <div class="meta" id="meta-a"></div>
+              </div>
+              <div class="vs">×</div>
+              <div class="side">
+                <div class="label" id="label-b">Lado B</div>
+                <div class="points" id="points-b">0</div>
+                <div class="meta" id="meta-b"></div>
+              </div>
+              <div id="game-type" class="game-type"></div>
+              <div id="reset-banner" class="reset-banner hidden" role="status" aria-live="polite">
+                <span id="reset-banner-text">Reset: aguardando o outro controlo</span>
+              </div>
+            </div>
+            <div id="video-zone" class="video-zone">
+              <video id="video" playsinline muted loop autoplay></video>
+              <iframe
+                id="court-youtube"
+                class="court-youtube hidden"
+                title="Vídeo da quadra"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+              <div id="video-placeholder" class="video-placeholder">Sem vídeo nesta quadra</div>
+            </div>
+          </div>
+
+          <div id="qr-row" class="qr-row">
+            <div class="qr-card" id="qr-card-a">
+              <canvas id="qr-a" width="200" height="200"></canvas>
+              <div id="qr-connected-a" class="qr-connected hidden">Conectado</div>
+              <span id="qr-label-a">Controle A</span>
+            </div>
+            <div class="qr-card" id="qr-card-b">
+              <canvas id="qr-b" width="200" height="200"></canvas>
+              <div id="qr-connected-b" class="qr-connected hidden">Conectado</div>
+              <span id="qr-label-b">Controle B</span>
+            </div>
+          </div>
+
+          <footer id="ticker" class="ticker">
+            <div id="ticker-track" class="ticker-track"></div>
+          </footer>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
