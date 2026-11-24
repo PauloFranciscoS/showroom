@@ -8,6 +8,26 @@ import { resolveMediaUrl } from '@/lib/media-url';
 import { clearMeCache, fetchMe } from '@/lib/me';
 import { DAYS, type Est, type Hours, type SettingsEstTabProps } from './types';
 
+/** Principais fusos horários do Brasil (IANA). Rótulos com GMT e estados cobertos. */
+const BR_TIMEZONES: { value: string; label: string }[] = [
+  { value: 'America/Sao_Paulo', label: 'Brasília — GMT-3 (SP, RJ, MG, Sul, DF)' },
+  { value: 'America/Bahia', label: 'Bahia — GMT-3 (BA)' },
+  { value: 'America/Fortaleza', label: 'Fortaleza — GMT-3 (CE, PI, RN, PB, PE, AL, SE)' },
+  { value: 'America/Recife', label: 'Recife — GMT-3 (PE)' },
+  { value: 'America/Maceio', label: 'Maceió — GMT-3 (AL)' },
+  { value: 'America/Araguaina', label: 'Araguaína — GMT-3 (TO)' },
+  { value: 'America/Belem', label: 'Belém — GMT-3 (PA, AP)' },
+  { value: 'America/Santarem', label: 'Santarém — GMT-3 (PA oeste)' },
+  { value: 'America/Campo_Grande', label: 'Campo Grande — GMT-4 (MS)' },
+  { value: 'America/Cuiaba', label: 'Cuiabá — GMT-4 (MT)' },
+  { value: 'America/Manaus', label: 'Manaus — GMT-4 (AM leste)' },
+  { value: 'America/Boa_Vista', label: 'Boa Vista — GMT-4 (RR)' },
+  { value: 'America/Porto_Velho', label: 'Porto Velho — GMT-4 (RO)' },
+  { value: 'America/Rio_Branco', label: 'Rio Branco — GMT-5 (AC)' },
+  { value: 'America/Eirunepe', label: 'Eirunepé — GMT-5 (AM oeste)' },
+  { value: 'America/Noronha', label: 'Fernando de Noronha — GMT-2' },
+];
+
 export function AmbienteTab({ est, active, setError, reportError }: SettingsEstTabProps) {
   const feedback = useSaveFeedback();
   const [companyName, setCompanyName] = useState(est.name || '');
@@ -158,12 +178,24 @@ export function AmbienteTab({ est, active, setError, reportError }: SettingsEstT
           </div>
           <label className="stack" style={{ gap: 4 }}>
             <span className="muted">Fuso horário</span>
-            <input
+            <select
               className="input"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
               required
-            />
+            >
+              {timezone && !BR_TIMEZONES.some((z) => z.value === timezone) ? (
+                <option value={timezone}>{timezone} (atual)</option>
+              ) : null}
+              {BR_TIMEZONES.map((z) => (
+                <option key={z.value} value={z.value}>
+                  {z.label}
+                </option>
+              ))}
+            </select>
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              Define o relógio do sistema: horários e dias dos agendamentos seguem este fuso.
+            </span>
           </label>
           <label className="stack" style={{ gap: 4 }}>
             <span className="muted">E-mail de contacto do estabelecimento</span>

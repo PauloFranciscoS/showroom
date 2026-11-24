@@ -192,15 +192,30 @@ export interface ContentSchedule {
   endMinute: number | null;
   /** 0=Dom .. 6=Sáb; vazio = todos os dias. */
   weekdays: number[];
+  /** Data (YYYY-MM-DD) a partir da qual o agendamento entra no ar. Nulo = sem início. */
+  startsOn: string | null;
+  /** Data (YYYY-MM-DD) até à qual o agendamento fica no ar (inclusive). Nulo = sem fim. */
+  endsOn: string | null;
   priority: number;
   active: boolean;
   createdAt: string;
   updatedAt: string;
 }
 
+/** Estado da licença do cliente. */
+export type LicenseStatus = 'active' | 'trial' | 'blocked' | 'expired' | 'invalid';
+
 /** Licença/plano do cliente e uso atual (para travas e feedback na UI). */
 export interface LicenseInfo {
   plan: string;
+  /** Estado efetivo (considera bloqueio manual e validade). */
+  status: LicenseStatus;
+  /** Há uma chave de licença ativada. */
+  keyConfigured: boolean;
+  /** Validade da licença (ISO), se houver. */
+  expiresAt: string | null;
+  /** Para quem a licença foi emitida (ex.: nome/slug do cliente). */
+  licensedTo: string | null;
   maxUnits: number;
   maxDevicesPerUnit: number;
   usage: {

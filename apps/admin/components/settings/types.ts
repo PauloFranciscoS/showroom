@@ -121,6 +121,7 @@ export const DAYS = [
 export const TABS = [
   ['ambiente', 'Ambiente'],
   ['midia', 'Mídia'],
+  ['licenca', 'Licença'],
   ['email', 'E-mail'],
   ['integracoes', 'Integrações'],
   ['whatsapp', 'WhatsApp'],

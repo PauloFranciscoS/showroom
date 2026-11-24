@@ -20,7 +20,8 @@ import { assertCloudflareFields, assertS3Fields, withStorageErrors } from './sto
 /** `{prefix}/{relDir}/{filename}` sem barras duplicadas no prefixo. */
 export function storageKeyParts(prefix: string, relativeDir: string | undefined, filename: string) {
   const base = prefix.replace(/^\/+|\/+$/g, '');
-  const parts = [base];
+  // Prefixo vazio = raiz do bucket (não força 'media'); evita a barra à esquerda na key.
+  const parts = base ? [base] : [];
   if (relativeDir) {
     parts.push(...relativeDir.split('/').filter(Boolean));
   }
@@ -180,7 +181,8 @@ export class S3StorageBackend extends ObjectStorageBackend {
  */
 export class CloudflareStorageBackend extends ObjectStorageBackend {
   private folder() {
-    return (this.cfg.cloudflare?.folderPath || 'media').replace(/^\/+|\/+$/g, '');
+    // Vazio = raiz do bucket (pasta é opcional).
+    return (this.cfg.cloudflare?.folderPath || '').replace(/^\/+|\/+$/g, '');
   }
 
   protected keyPrefix() {
@@ -229,7 +231,7 @@ export class CloudflareStorageBackend extends ObjectStorageBackend {
       return { filename, url, sourceUrl: null, storageProvider: 'cloudflare' };
     }
     throw new BadRequestException(
-      'Cloudflare: configure URL pública + pasta, ou credenciais R2, ou use Importar URL',
+      'Cloudflare: configure a URL pública, ou as credenciais R2, ou use Importar URL',
     );
   }
 
@@ -247,7 +249,8 @@ export class CloudflareStorageBackend extends ObjectStorageBackend {
         forcePathStyle: true,
       });
       await client.send(new HeadBucketCommand({ Bucket: cf.bucket!.trim() }));
-      const folder = (cf.folderPath || 'media').replace(/^\/+|\/+$/g, '') || 'media';
+      const folder = (cf.folderPath || '').replace(/^\/+|\/+$/g, '');
+      const folderLabel = folder || 'raiz do bucket';
       const pub = (cf.publicBaseUrl || '').trim();
       const publicNote = !pub
         ? ' Falta a URL pública (https://pub-….r2.dev) para a TV abrir os vídeos.'
@@ -256,7 +259,7 @@ export class CloudflareStorageBackend extends ObjectStorageBackend {
           : ` A TV usa ${pub.replace(/\/$/, '')}.`;
       return {
         ok: true as const,
-        detail: `Cloudflare R2 ativo e a funcionar. Bucket ${cf.bucket!.trim()}, pasta ${folder}.${publicNote}`,
+        detail: `Cloudflare R2 ativo e a funcionar. Bucket ${cf.bucket!.trim()}, pasta ${folderLabel}.${publicNote}`,
       };
     });
   }

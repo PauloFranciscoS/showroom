@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-11-24 — Agendamento por data, fuso em lista, Cloudflare e chave de licença
+
+**Deploy:** migração `20261124170000_signage_schedule_dates_license_key` (aditiva). Build args inalterados.
+
+- **Agendamento — datas de campanha**: `ContentSchedule` ganha `startsOn`/`endsOn` (data de entrada/saída). Permite programar campanhas que só entram no ar numa **data futura**. Resolução na TV passa a respeitar a janela de datas (no fuso do estabelecimento).
+- **Configurações — fuso horário**: campo de texto vira **`<select>`** com os principais fusos do Brasil (IANA): Brasília, Bahia, Fortaleza, Manaus, Cuiabá, Rio Branco, Fernando de Noronha, etc.
+- **Mídia — Cloudflare R2**: pasta/prefixo passa a ser **opcional** (em branco = raiz do bucket) e os rótulos seguem os nomes oficiais da Cloudflare (**Account ID, Access Key ID, Secret Access Key, Bucket Name, Public URL / Custom Domain**).
+- **Licença — chave e bloqueio**: aba **Licença** nas Configurações para ativar uma **chave assinada** (plano, limites, validade). `Establishment` ganha `licenseKey/licenseStatus/licenseExpiresAt/licensedTo`. Estados: *Ativa / Avaliação / Bloqueada (pagamento) / Expirada / Inválida*. Quando não está ativa, o backend bloqueia novos cadastros (403) e a TV fica **sem conteúdo** (`licenseBlocked`). `POST /license/activate`, `PATCH /license` (owner). Chaves de teste: `apps/api/scripts/make-license-key.js`.
+- **Projeto paralelo de licenciamento**: PRD + arquitetura + contrato de integração em [licenciamento.md](./licenciamento.md).
+
 ## 2026-11-24 — Signage orientado a mídia indoor (Unidades, agendamento, status, licença)
 
 **Deploy:** migração `20261124120000_signage_units_schedules_license` (aditiva). Build args do admin/tv

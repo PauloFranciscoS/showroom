@@ -45,6 +45,29 @@ function weekdaysLabel(days: number[]): string {
     .join(', ');
 }
 
+/** Hoje em 'YYYY-MM-DD' (hora local do navegador) — usado como mínimo do seletor de data. */
+function todayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate(),
+  ).padStart(2, '0')}`;
+}
+
+function dateBr(iso: string | null): string {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function periodLabel(s: ContentSchedule): string {
+  const from = dateBr(s.startsOn);
+  const to = dateBr(s.endsOn);
+  if (from && to) return `${from} – ${to}`;
+  if (from) return `a partir de ${from}`;
+  if (to) return `até ${to}`;
+  return 'Sempre';
+}
+
 type FormState = {
   id: string | null;
   unitId: string;
@@ -52,6 +75,8 @@ type FormState = {
   name: string;
   start: string;
   end: string;
+  startsOn: string;
+  endsOn: string;
   weekdays: number[];
   priority: number;
   active: boolean;
@@ -64,6 +89,8 @@ const EMPTY_FORM: FormState = {
   name: '',
   start: '',
   end: '',
+  startsOn: '',
+  endsOn: '',
   weekdays: [],
   priority: 0,
   active: true,
@@ -121,6 +148,10 @@ export default function AgendamentoPage() {
       setError('Informe início e fim do horário, ou deixe ambos vazios para o dia todo.');
       return;
     }
+    if (form.startsOn && form.endsOn && form.startsOn > form.endsOn) {
+      setError('A data de início da campanha não pode ser depois da data de fim.');
+      return;
+    }
     const body = {
       unitId: form.unitId,
       playlistId: form.playlistId,
@@ -128,6 +159,8 @@ export default function AgendamentoPage() {
       startMinute,
       endMinute,
       weekdays: form.weekdays,
+      startsOn: form.startsOn || null,
+      endsOn: form.endsOn || null,
       priority: form.priority,
       active: form.active,
     };
@@ -159,6 +192,8 @@ export default function AgendamentoPage() {
       name: s.name,
       start: minutesToTime(s.startMinute),
       end: minutesToTime(s.endMinute),
+      startsOn: s.startsOn || '',
+      endsOn: s.endsOn || '',
       weekdays: s.weekdays || [],
       priority: s.priority,
       active: s.active,
@@ -299,6 +334,32 @@ export default function AgendamentoPage() {
               Deixe os horários vazios para o dia todo. Maior prioridade vence quando dois
               agendamentos coincidem.
             </span>
+            <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+              <label className="stack" style={{ gap: 4 }}>
+                <span className="muted">Entra no ar em (data)</span>
+                <input
+                  className="input"
+                  type="date"
+                  min={todayStr()}
+                  value={form.startsOn}
+                  onChange={(e) => setForm((f) => ({ ...f, startsOn: e.target.value }))}
+                />
+              </label>
+              <label className="stack" style={{ gap: 4 }}>
+                <span className="muted">Sai do ar em (data)</span>
+                <input
+                  className="input"
+                  type="date"
+                  min={form.startsOn || todayStr()}
+                  value={form.endsOn}
+                  onChange={(e) => setForm((f) => ({ ...f, endsOn: e.target.value }))}
+                />
+              </label>
+            </div>
+            <span className="muted" style={{ fontSize: '0.85rem' }}>
+              Programe campanhas futuras: escolha a data em que o conteúdo entra no ar. Deixe as datas
+              vazias para valer sempre. Dentro do período, ainda valem o horário e os dias da semana.
+            </span>
             <div className="stack" style={{ gap: 4 }}>
               <span className="muted">Dias da semana (vazio = todos)</span>
               <div className="actions" style={{ flexWrap: 'wrap' }}>
@@ -356,6 +417,7 @@ export default function AgendamentoPage() {
                     <th>Nome</th>
                     <th>Unidade</th>
                     <th>Playlist</th>
+                    <th>Período</th>
                     <th>Horário</th>
                     <th>Dias</th>
                     <th style={{ textAlign: 'right' }}>Prioridade</th>
@@ -369,6 +431,7 @@ export default function AgendamentoPage() {
                       <td style={{ fontWeight: 650 }}>{s.name}</td>
                       <td>{s.unitName || '—'}</td>
                       <td>{s.playlistName || '—'}</td>
+                      <td>{periodLabel(s)}</td>
                       <td className="mono">{windowLabel(s)}</td>
                       <td>{weekdaysLabel(s.weekdays)}</td>
                       <td className="mono" style={{ textAlign: 'right' }}>

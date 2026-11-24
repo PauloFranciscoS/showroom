@@ -5,10 +5,14 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
+
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 export class UpdateScheduleDto {
   @IsOptional()
@@ -39,6 +43,16 @@ export class UpdateScheduleDto {
   @Min(0, { each: true })
   @Max(6, { each: true })
   weekdays?: number[];
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== '')
+  @Matches(DATE_ONLY, { message: 'startsOn deve ser uma data no formato YYYY-MM-DD' })
+  startsOn?: string | null;
+
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null && v !== '')
+  @Matches(DATE_ONLY, { message: 'endsOn deve ser uma data no formato YYYY-MM-DD' })
+  endsOn?: string | null;
 
   @IsOptional()
   @IsInt()

@@ -14,6 +14,17 @@ const WEEKDAY_INDEX: Record<string, number> = {
   Sat: 6,
 };
 
+/** 'YYYY-MM-DD' (ou vazio/nulo) → Date em meia-noite UTC, ou null. */
+function parseDateOnly(value: string | null | undefined): Date | null {
+  if (value == null || value === '') return null;
+  return new Date(`${value}T00:00:00.000Z`);
+}
+
+/** Date (coluna DATE) → 'YYYY-MM-DD', ou null. */
+function dateOnlyStr(value: Date | null): string | null {
+  return value ? value.toISOString().slice(0, 10) : null;
+}
+
 @Injectable()
 export class SchedulesService {
   constructor(
@@ -40,6 +51,8 @@ export class SchedulesService {
       startMinute: r.startMinute,
       endMinute: r.endMinute,
       weekdays: r.weekdays,
+      startsOn: dateOnlyStr(r.startsOn),
+      endsOn: dateOnlyStr(r.endsOn),
       priority: r.priority,
       active: r.active,
       createdAt: r.createdAt,
@@ -51,6 +64,9 @@ export class SchedulesService {
     await this.assertUnit(establishmentId, dto.unitId);
     await this.assertPlaylist(establishmentId, dto.playlistId);
     this.assertWindow(dto.startMinute ?? null, dto.endMinute ?? null);
+    const startsOn = parseDateOnly(dto.startsOn);
+    const endsOn = parseDateOnly(dto.endsOn);
+    this.assertDateRange(startsOn, endsOn);
 
     const created = await this.prisma.contentSchedule.create({
       data: {
@@ -61,6 +77,8 @@ export class SchedulesService {
         startMinute: dto.startMinute ?? null,
         endMinute: dto.endMinute ?? null,
         weekdays: dto.weekdays ?? [],
+        startsOn,
+        endsOn,
         priority: dto.priority ?? 0,
         active: dto.active ?? true,
       },
@@ -85,6 +103,9 @@ export class SchedulesService {
     const nextStart = dto.startMinute === undefined ? before.startMinute : dto.startMinute;
     const nextEnd = dto.endMinute === undefined ? before.endMinute : dto.endMinute;
     this.assertWindow(nextStart, nextEnd);
+    const nextStartsOn = dto.startsOn === undefined ? before.startsOn : parseDateOnly(dto.startsOn);
+    const nextEndsOn = dto.endsOn === undefined ? before.endsOn : parseDateOnly(dto.endsOn);
+    this.assertDateRange(nextStartsOn, nextEndsOn);
 
     const updated = await this.prisma.contentSchedule.update({
       where: { id },
@@ -94,6 +115,8 @@ export class SchedulesService {
         startMinute: dto.startMinute === undefined ? undefined : dto.startMinute,
         endMinute: dto.endMinute === undefined ? undefined : dto.endMinute,
         weekdays: dto.weekdays === undefined ? undefined : dto.weekdays,
+        startsOn: dto.startsOn === undefined ? undefined : nextStartsOn,
+        endsOn: dto.endsOn === undefined ? undefined : nextEndsOn,
         priority: dto.priority ?? undefined,
         active: dto.active ?? undefined,
       },
@@ -146,13 +169,21 @@ export class SchedulesService {
       orderBy: [{ priority: 'desc' }, { updatedAt: 'desc' }],
     });
     if (schedules.length === 0) return null;
-    const { weekday, minutes } = this.localNow(timezone, now);
+    const { weekday, minutes, date } = this.localNow(timezone, now);
     for (const s of schedules) {
+      if (!this.inDateRange(s.startsOn, s.endsOn, date)) continue;
       if (s.weekdays.length > 0 && !s.weekdays.includes(weekday)) continue;
       if (!this.inWindow(s.startMinute, s.endMinute, minutes)) continue;
       return s.playlistId;
     }
     return null;
+  }
+
+  /** Hoje (data local 'YYYY-MM-DD') está dentro da janela de datas da campanha? */
+  private inDateRange(start: Date | null, end: Date | null, today: string): boolean {
+    if (start && today < dateOnlyStr(start)!) return false; // ainda não começou
+    if (end && today > dateOnlyStr(end)!) return false; // já terminou
+    return true;
   }
 
   private inWindow(start: number | null, end: number | null, minutes: number): boolean {
@@ -163,12 +194,18 @@ export class SchedulesService {
     return minutes >= start || minutes < end;
   }
 
-  private localNow(timezone: string, now: Date): { weekday: number; minutes: number } {
+  private localNow(
+    timezone: string,
+    now: Date,
+  ): { weekday: number; minutes: number; date: string } {
     try {
-      const fmt = new Intl.DateTimeFormat('en-US', {
+      const fmt = new Intl.DateTimeFormat('en-CA', {
         timeZone: timezone,
         hour12: false,
         weekday: 'short',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -178,9 +215,14 @@ export class SchedulesService {
       let hour = parseInt(get('hour'), 10);
       if (Number.isNaN(hour) || hour === 24) hour = 0;
       const minute = parseInt(get('minute'), 10) || 0;
-      return { weekday, minutes: hour * 60 + minute };
+      const date = `${get('year')}-${get('month')}-${get('day')}`;
+      return { weekday, minutes: hour * 60 + minute, date };
     } catch {
-      return { weekday: now.getUTCDay(), minutes: now.getUTCHours() * 60 + now.getUTCMinutes() };
+      return {
+        weekday: now.getUTCDay(),
+        minutes: now.getUTCHours() * 60 + now.getUTCMinutes(),
+        date: now.toISOString().slice(0, 10),
+      };
     }
   }
 
@@ -189,6 +231,12 @@ export class SchedulesService {
       throw new BadRequestException(
         'Informe início e fim do horário, ou deixe ambos vazios para o dia todo.',
       );
+    }
+  }
+
+  private assertDateRange(start: Date | null, end: Date | null) {
+    if (start && end && dateOnlyStr(start)! > dateOnlyStr(end)!) {
+      throw new BadRequestException('A data de início da campanha não pode ser depois da data de fim.');
     }
   }
 

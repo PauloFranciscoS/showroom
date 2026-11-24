@@ -38,6 +38,7 @@ export class UnitsService {
   }
 
   async create(establishmentId: string, dto: CreateUnitDto, actor?: AuditActor) {
+    await this.license.assertActive(establishmentId);
     await this.license.assertCanCreateUnit(establishmentId);
     const created = await this.prisma.unit.create({
       data: {

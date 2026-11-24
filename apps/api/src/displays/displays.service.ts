@@ -79,6 +79,7 @@ export class DisplaysService {
     data: { name: string; unitId?: string | null },
     actor?: AuditActor,
   ) {
+    await this.license.assertActive(establishmentId);
     const unitId = data.unitId?.trim() || null;
     if (unitId) {
       await this.assertUnit(establishmentId, unitId);
@@ -325,6 +326,24 @@ export class DisplaysService {
     const screen = await this.prisma.displayScreen.findUnique({ where: { id } });
     if (!screen) throw new NotFoundException('Display não encontrado');
 
+    // Licença: inadimplência/expiração/invalidez bloqueia a reprodução (TV fica sem conteúdo).
+    const licenseStatus = await this.license.status(screen.establishmentId);
+    const licenseBlocked =
+      licenseStatus === 'blocked' || licenseStatus === 'expired' || licenseStatus === 'invalid';
+    if (licenseBlocked) {
+      return {
+        id: screen.id,
+        name: screen.name,
+        message: screen.message,
+        playlistId: null,
+        playlist: [] as Awaited<ReturnType<PlaylistsService['resolveItems']>>,
+        contentVersion: screen.contentVersion,
+        licenseBlocked: true,
+        licenseStatus,
+        serverTime: new Date().toISOString(),
+      };
+    }
+
     const est = await this.prisma.establishment.findUnique({
       where: { id: screen.establishmentId },
       select: { defaultPlaylistId: true, timezone: true },
@@ -373,6 +392,8 @@ export class DisplaysService {
       playlistId: effectivePlaylistId,
       playlist,
       contentVersion: screen.contentVersion,
+      licenseBlocked: false,
+      licenseStatus,
       serverTime: new Date().toISOString(),
     };
   }

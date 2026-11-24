@@ -102,6 +102,16 @@ model Establishment {
   maxUnits          Int     @default(2)
   /// Máximo de Dispositivos (TVs) por Unidade permitido pelo plano.
   maxDevicesPerUnit Int     @default(5)
+  /// Chave de licença ativada pelo cliente (assinada pelo serviço de licenciamento). Nulo = sem chave.
+  licenseKey        String?
+  /// Estado da licença: active | trial | blocked | expired | invalid. `blocked` = inadimplência.
+  licenseStatus     String  @default("active")
+  /// Validade da licença (da chave). Nulo = sem expiração.
+  licenseExpiresAt  DateTime?
+  /// Para quem a licença foi emitida (nome/slug do cliente, vindo da chave).
+  licensedTo        String?
+  /// Última validação bem-sucedida da chave.
+  licenseValidatedAt DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
@@ -327,6 +337,10 @@ model ContentSchedule {
   endMinute       Int?
   /// Dias da semana ativos (0=Dom .. 6=Sáb). Lista vazia = todos os dias.
   weekdays        Int[]
+  /// Data a partir da qual o agendamento entra no ar (campanha futura). Nulo = sem início.
+  startsOn        DateTime?     @db.Date
+  /// Data até à qual o agendamento fica no ar (inclusive). Nulo = sem fim.
+  endsOn          DateTime?     @db.Date
   /// Maior prioridade vence quando mais de um agendamento está ativo ao mesmo tempo.
   priority        Int           @default(0)
   active          Boolean       @default(true)

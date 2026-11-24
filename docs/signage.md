@@ -51,6 +51,11 @@ Como funciona a sincronização:
 Janela de horário em minutos desde a meia-noite; vazia = dia todo; janela que cruza a meia-noite
 (ex.: 22:00→06:00) é suportada. `weekdays` vazio = todos os dias (0=Dom … 6=Sáb).
 
+**Datas de campanha:** além do horário/dias, um agendamento pode ter `startsOn`/`endsOn` (datas). Serve
+para **programar campanhas futuras** — o conteúdo só entra no ar a partir de `startsOn` e sai depois de
+`endsOn` (inclusive, no fuso do estabelecimento). Datas vazias = vale sempre. Dentro do período, ainda
+valem o horário e os dias da semana.
+
 ## Licença / plano
 
 Os limites ficam no próprio Establishment (um deploy por cliente):
@@ -61,10 +66,16 @@ Travas (bloqueiam no backend, com aviso na UI):
 - **Unidades**: criar unidade acima de `maxUnits` → 403.
 - **Dispositivos por unidade**: vincular TV a uma unidade acima de `maxDevicesPerUnit` → 403.
 
-Endpoints: `GET /api/license` (plano + uso: unidades e dispositivos por unidade) e
-`PATCH /api/license` (só `owner`, para ajustar plano/limites ao fechar/upgradar um cliente).
+**Chave de licença e estado da conta** (aba **Licença** nas Configurações): o cliente cola uma **chave
+assinada** que carrega plano, limites e validade (`licenseKey`). Estado efetivo (`licenseStatus`):
+`active` / `trial` / `blocked` (inadimplência) / `expired` / `invalid`. Quando **não está ativa**:
+- novos cadastros (unidade/dispositivo) → **403** (`assertActive`);
+- a TV fica **sem conteúdo** — `buildState` devolve `licenseBlocked: true` e playlist vazia.
 
-Defaults de plano vêm da migration; para mudar um cliente, ajuste via `PATCH /license` (owner).
+Endpoints: `GET /api/license` (plano, estado, validade e uso), `POST /api/license/activate` (ativar
+chave, owner/admin) e `PATCH /api/license` (owner — ajuste manual de plano/limites/estado, p.ex. simular
+bloqueio). Chaves de teste: `node apps/api/scripts/make-license-key.js` (segredo `LICENSE_SIGNING_SECRET`).
+Gestão central dos clientes/cobrança fica num **serviço paralelo** — ver [licenciamento.md](./licenciamento.md).
 
 ## API (signage)
 
