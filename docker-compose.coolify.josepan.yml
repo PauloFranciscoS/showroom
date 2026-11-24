@@ -1,9 +1,13 @@
-# Stack ÚNICO do JosePan para o Coolify (Postgres + api + admin + gateway + tv num só resource).
-# Evita rede entre recursos: a API fala com o Postgres pelo nome de serviço `postgres`.
-# Domínios (Coolify injeta via SERVICE_FQDN_*):
-#   gateway:80 -> www.josepan.pfstech.com.br
-#   tv:80      -> tv.josepan.pfstech.com.br
-# PRODUCT_MODE=signage, BRAND_NAME=JosePan. Mídia local (R2 depois, por env).
+# Stack ÚNICO para o Coolify (Postgres + api + admin + gateway + tv num só resource).
+# É O compose de deploy por cliente. Evita rede entre recursos: a API fala com o
+# Postgres pelo nome de serviço `postgres`. Tudo é dirigido por variáveis no Coolify.
+#
+# Domínios: defina em Coolify (Settings do recurso), em HTTPS e com subdomínio de
+# 1 NÍVEL — ex.: showroom.pfstech.com.br (gateway) e tv-showroom.pfstech.com.br (tv).
+# NÃO use 2 níveis (tv.showroom.…): o SSL Universal do Cloudflare não cobre e dá
+# ERR_SSL_VERSION_OR_CIPHER_MISMATCH. Detalhes: docs/deploy.md.
+#
+# PRODUCT_MODE=signage, BRAND_NAME e mídia (R2 por pasta) vêm do ambiente.
 
 services:
   postgres:

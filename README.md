@@ -6,15 +6,16 @@ Modelo de operação: **um repositório, um deploy por cliente**. Cada cliente �
 
 > Base técnica: motor do ArenaSport rodando em `PRODUCT_MODE=signage`, que esconde tudo que é de arena (quadras, placar, controles) e deixa só o essencial de sinalização: **Mídia, Playlists, TVs de divulgação, Usuários, Configuração**.
 
-## Como entra um cliente novo
+## Documentação (wiki)
 
-1. **Postgres** (resource Coolify) — `docker-compose.postgres.yml`, `POSTGRES_DB=<cliente>`.
-2. **App** (resource Coolify) — copie `docker-compose.josepan.yml` → `docker-compose.<cliente>.yml`, troque `josepan`/`JosePan` e os domínios.
-3. **Env** — baseie-se em `.env.josepan.example`: `BRAND_NAME`, `ESTABLISHMENT_NAME`, domínios, segredos. `PRODUCT_MODE=signage` já é o padrão.
-4. **Mídia (R2)** — no painel, Configuração → Mídia: provider Cloudflare, bucket, credenciais R2, `publicBaseUrl` (`https://pub-….r2.dev`) e **pasta = nome do cliente** (ex.: `josepan`).
-5. Parear a TV (`tv-<cliente>…/?mode=display`) e montar a playlist.
+Tudo em [**`docs/`**](docs/README.md). Comece por:
 
-Primeiro cliente (exemplo completo): **JosePan** — ver [`docs/deploy-josepan.md`](docs/deploy-josepan.md) e as peças em [`deploy/demo/josepan/`](deploy/demo/josepan).
+- [Deploy de um cliente](docs/deploy.md) — stack único no Coolify + R2, com as **regras de ouro** (https, subdomínio de **1 nível**, pasta R2 por cliente).
+- [Ambiente Showroom](docs/showroom.md) — `showroom.pfstech.com.br`, a demo pronta pra apresentar a qualquer prospect.
+
+## Como entra um cliente novo (resumo)
+
+Um deploy no Coolify a partir deste repo, compose [`docker-compose.coolify.josepan.yml`](docker-compose.coolify.josepan.yml) (stack único: Postgres + api + admin + gateway + tv), com variáveis próprias: `BRAND_NAME`, `ESTABLISHMENT_*`, domínios `https://cliente…` e `https://tv-cliente…` (1 nível), e pasta R2 `MEDIA_FOLDER=<cliente>`. Passo a passo e armadilhas em [docs/deploy.md](docs/deploy.md). Peças de exemplo em [`deploy/demo/josepan/`](deploy/demo/josepan).
 
 ## Estrutura
 
@@ -23,9 +24,10 @@ apps/api       NestJS + Prisma + Socket.IO   (modo signage no bootstrap)
 apps/admin     Painel Next.js                (menu/marca por PRODUCT_MODE/BRAND_NAME)
 apps/tv        Cliente TV                     (?mode=display = vitrine em tela cheia)
 packages/shared Tipos
-docker-compose.josepan.yml    App do 1º cliente (template para os próximos)
-docker-compose.postgres.yml   Postgres por cliente
-.env.josepan.example          Variáveis do 1º cliente
+docker-compose.coolify.josepan.yml  Stack ÚNICO de deploy por cliente (Coolify)
+docker-compose.yml                  Postgres para desenvolvimento local
+docs/                               Wiki do projeto
+deploy/demo/josepan/                Peças e preview de exemplo
 ```
 
 ## Desenvolvimento local
