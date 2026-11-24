@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 64" width="232" height="64" role="img" aria-label="Vitrine">
+  <rect x="4" y="8" width="48" height="48" rx="13" fill="#E8972F"/>
+  <polygon points="20,21 20,43 42,32" fill="#FBF3E6"/>
+  <circle cx="44" cy="19" r="4.5" fill="#EF6A4B" stroke="#FBF3E6" stroke-width="1.5"/>
+  <text x="66" y="43" font-family="'Segoe UI', system-ui, Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="0.5" fill="#15211B">vitrine</text>
+</svg>

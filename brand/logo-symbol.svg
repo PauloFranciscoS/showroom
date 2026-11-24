@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Vitrine">
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="#E8972F"/>
+  <polygon points="25,20 25,44 47,32" fill="#FBF3E6"/>
+  <circle cx="47" cy="17" r="5.5" fill="#EF6A4B" stroke="#FBF3E6" stroke-width="2"/>
+</svg>
