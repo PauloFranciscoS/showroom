@@ -22,6 +22,9 @@ import { RealtimeModule } from './realtime/realtime.module';
 import { UsersModule } from './users/users.module';
 import { BookingsModule } from './bookings/bookings.module';
 import { DisplaysModule } from './displays/displays.module';
+import { UnitsModule } from './units/units.module';
+import { SchedulesModule } from './schedules/schedules.module';
+import { LicenseModule } from './license/license.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { AuditModule } from './audit/audit.module';
@@ -58,6 +61,9 @@ import { IntegrityCheckService } from './integrity-check.service';
     UsersModule,
     BookingsModule,
     DisplaysModule,
+    UnitsModule,
+    SchedulesModule,
+    LicenseModule,
     PlaylistsModule,
     NotificationsModule,
     FeedbackModule,

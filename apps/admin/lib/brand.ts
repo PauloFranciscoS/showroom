@@ -14,5 +14,5 @@ export const PRODUCT_MODE: ProductMode =
 
 export const IS_SIGNAGE = PRODUCT_MODE === 'signage';
 
-/** Página inicial após login: operação (arena) ou TVs de divulgação (sinalização). */
-export const HOME_PATH = IS_SIGNAGE ? '/cadastros/displays' : '/dashboard';
+/** Página inicial após login e destino do logo no menu/cabeçalho: o Dashboard em ambas as verticais. */
+export const HOME_PATH = '/dashboard';

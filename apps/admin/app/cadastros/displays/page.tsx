@@ -15,15 +15,20 @@ type Display = {
   message?: string | null;
   playlist: string[] | unknown;
   playlistId?: string | null;
+  unitId?: string | null;
+  unit?: { id: string; name: string } | null;
   deviceToken?: string | null;
 };
 
 type PlaylistOpt = { id: string; name: string };
+type UnitOpt = { id: string; name: string };
 
 export default function DisplaysPage() {
   const [items, setItems] = useState<Display[]>([]);
   const [playlists, setPlaylists] = useState<PlaylistOpt[]>([]);
+  const [units, setUnits] = useState<UnitOpt[]>([]);
   const [name, setName] = useState('');
+  const [newUnitId, setNewUnitId] = useState('');
   const [pairCode, setPairCode] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const feedback = useSaveFeedback();
@@ -31,14 +36,16 @@ export default function DisplaysPage() {
   const [editName, setEditName] = useState('');
   const [editMessage, setEditMessage] = useState('');
   const [editPlaylistId, setEditPlaylistId] = useState('');
+  const [editUnitId, setEditUnitId] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<Display | null>(null);
   const [adminPassword, setAdminPassword] = useState('');
   const [admin, setAdmin] = useState(false);
 
   const load = useCallback(async () => {
-    const [list, pls, me] = await Promise.all([
+    const [list, pls, uns, me] = await Promise.all([
       api<Display[]>('/displays'),
       api<PlaylistOpt[]>('/playlists'),
+      api<UnitOpt[]>('/units'),
       fetchMe(),
     ]);
     setItems(
@@ -48,6 +55,7 @@ export default function DisplaysPage() {
       })),
     );
     setPlaylists(pls);
+    setUnits(uns);
     setAdmin(isAdminRole(me.role));
   }, []);
 
@@ -59,8 +67,12 @@ export default function DisplaysPage() {
     e.preventDefault();
     setError('');
     try {
-      await api('/displays', { method: 'POST', body: JSON.stringify({ name }) });
+      await api('/displays', {
+        method: 'POST',
+        body: JSON.stringify({ name, unitId: newUnitId || undefined }),
+      });
       setName('');
+      setNewUnitId('');
       feedback.success('Ecrã criado — vincule o código da TV');
       await load();
     } catch (err) {
@@ -97,6 +109,7 @@ export default function DisplaysPage() {
           name: editName.trim(),
           message: editMessage || null,
           playlistId: editPlaylistId || null,
+          unitId: editUnitId || null,
         }),
       });
       setEditing(null);
@@ -156,10 +169,28 @@ export default function DisplaysPage() {
               minLength={2}
               required
             />
+            <select
+              className="input"
+              value={newUnitId}
+              onChange={(e) => setNewUnitId(e.target.value)}
+              aria-label="Unidade"
+            >
+              <option value="">Sem unidade</option>
+              {units.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.name}
+                </option>
+              ))}
+            </select>
             <button className="btn" type="submit">
               Criar
             </button>
           </form>
+          {units.length === 0 ? (
+            <p className="muted" style={{ margin: '8px 0 0', fontSize: '0.85rem' }}>
+              Nenhuma unidade cadastrada. Crie em Cadastros → Unidades para vincular a TV a um local.
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -240,6 +271,21 @@ export default function DisplaysPage() {
                 </span>
               </label>
               <label className="stack" style={{ gap: 4 }}>
+                <span className="muted">Unidade</span>
+                <select
+                  className="input"
+                  value={editUnitId}
+                  onChange={(e) => setEditUnitId(e.target.value)}
+                >
+                  <option value="">Sem unidade</option>
+                  {units.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="stack" style={{ gap: 4 }}>
                 <span className="muted">Playlist</span>
                 <select
                   className="input"
@@ -254,7 +300,8 @@ export default function DisplaysPage() {
                   ))}
                 </select>
                 <span className="muted" style={{ fontSize: '0.85rem' }}>
-                  Crie e edite em Cadastros → Playlists (mídia, URL ou YouTube/live).
+                  Um agendamento ativo na unidade tem prioridade sobre esta playlist. Crie playlists
+                  em Cadastros → Mídia.
                 </span>
               </label>
               <button className="btn" type="submit">
@@ -279,6 +326,7 @@ export default function DisplaysPage() {
               <thead>
                 <tr>
                   <th>Nome</th>
+                  <th>Unidade</th>
                   <th>Estado</th>
                   <th>Vínculo</th>
                   <th style={{ textAlign: 'right' }}>Ações</th>
@@ -288,6 +336,7 @@ export default function DisplaysPage() {
                 {items.map((d) => (
                   <tr key={d.id}>
                     <td style={{ fontWeight: 650 }}>{d.name}</td>
+                    <td>{d.unit?.name || <span className="muted">—</span>}</td>
                     <td>
                       <span
                         className={`badge ${
@@ -339,6 +388,7 @@ export default function DisplaysPage() {
                             setEditName(d.name);
                             setEditMessage(d.message || '');
                             setEditPlaylistId(d.playlistId || '');
+                            setEditUnitId(d.unitId || d.unit?.id || '');
                           }}
                         >
                           Editar

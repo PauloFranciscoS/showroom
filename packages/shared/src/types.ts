@@ -138,6 +138,79 @@ export interface CourtStateSnapshot {
   serverTime: string;
 }
 
+/* ────────────────────────── Signage (sinalização) ────────────────────────── */
+
+/** Unidade = local/filial do cliente onde ficam as TVs de divulgação. */
+export interface Unit {
+  id: string;
+  name: string;
+  address?: string | null;
+  notes?: string | null;
+  archivedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  /** Nº de dispositivos (TVs) vinculados — incluído em listagens. */
+  deviceCount?: number;
+}
+
+/** Estado derivado de um dispositivo (TV) para o painel de status. */
+export type DeviceSyncStatus = 'active' | 'offline' | 'desynced';
+
+export interface DeviceStatus {
+  id: string;
+  name: string;
+  unitId: string | null;
+  unitName: string | null;
+  status: DeviceSyncStatus;
+  connectionStatus: ConnectionStatus;
+  lastSeenAt: string | null;
+  paired: boolean;
+}
+
+/** Resumo de status das TVs para o dashboard de signage. */
+export interface DeviceStatusSummary {
+  total: number;
+  /** Online e em sincronia. */
+  active: number;
+  /** Sem heartbeat recente. */
+  offline: number;
+  /** Online mas ainda não aplicou a última alteração de conteúdo. */
+  desynced: number;
+  devices: DeviceStatus[];
+}
+
+/** Agendamento de conteúdo: playlist exibida numa unidade numa janela de horário/dias. */
+export interface ContentSchedule {
+  id: string;
+  unitId: string;
+  unitName?: string | null;
+  playlistId: string;
+  playlistName?: string | null;
+  name: string;
+  /** Minutos desde a meia-noite; nulo = dia todo. */
+  startMinute: number | null;
+  endMinute: number | null;
+  /** 0=Dom .. 6=Sáb; vazio = todos os dias. */
+  weekdays: number[];
+  priority: number;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Licença/plano do cliente e uso atual (para travas e feedback na UI). */
+export interface LicenseInfo {
+  plan: string;
+  maxUnits: number;
+  maxDevicesPerUnit: number;
+  usage: {
+    units: number;
+    unitsRemaining: number;
+    /** Nº de dispositivos por unidade (id → contagem). */
+    devicesByUnit: Array<{ unitId: string; unitName: string; devices: number; remaining: number }>;
+  };
+}
+
 /** Eventos WebSocket tipados */
 export const WsEvents = {
   PAIRING_JOIN: 'pairing:join',

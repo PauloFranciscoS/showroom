@@ -19,6 +19,10 @@ class CreateDisplayDto {
   @IsString()
   @MinLength(2)
   name!: string;
+
+  @IsOptional()
+  @IsString()
+  unitId?: string | null;
 }
 
 class UpdateDisplayDto {
@@ -39,6 +43,10 @@ class UpdateDisplayDto {
   @IsOptional()
   @IsString()
   playlistId?: string | null;
+
+  @IsOptional()
+  @IsString()
+  unitId?: string | null;
 }
 
 class PairDto {
@@ -79,9 +87,19 @@ export class DisplaysController {
   }
 
   @UseGuards(JwtAuthGuard)
+  @Get('status')
+  status(@CurrentUser() user: ActorUser) {
+    return this.displays.statusSummary(user.establishmentId);
+  }
+
+  @UseGuards(JwtAuthGuard)
   @Post()
   create(@CurrentUser() user: ActorUser, @Body() dto: CreateDisplayDto) {
-    return this.displays.create(user.establishmentId, dto.name, this.actor(user));
+    return this.displays.create(
+      user.establishmentId,
+      { name: dto.name, unitId: dto.unitId },
+      this.actor(user),
+    );
   }
 
   @UseGuards(JwtAuthGuard)

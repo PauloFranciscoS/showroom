@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-11-24 — Signage orientado a mídia indoor (Unidades, agendamento, status, licença)
+
+**Deploy:** migração `20261124120000_signage_units_schedules_license` (aditiva). Build args do admin/tv
+inalterados. Em signage, o boot passa a criar também uma **Unidade** padrão e a vincular a **TV da Loja**.
+
+- **Unidades (`Unit`)**: novo cadastro (local/filial) em Cadastros → Unidades; as TVs vinculam-se por `unitId`. Não é a quadra renomeada — `Court` segue só para a vertical arena.
+- **Dashboard (signage)**: cards de status das TVs — **Ativas**, **Offline**, **Desincronizadas** — derivados do heartbeat (≤ 90 s) e da versão de conteúdo (`contentVersion`/`syncedVersion`). `GET /displays/status`.
+- **Agendamento de conteúdo (`ContentSchedule`)**: programa playlist por **unidade**, janela de horário e dias da semana, com prioridade. Resolução na TV: agendamento ativo → playlist própria → playlist padrão → legado.
+- **Licença/plano**: `Establishment.licensePlan/maxUnits/maxDevicesPerUnit` (Standard: 2 unidades, 5 dispositivos/unidade). Travas no backend (403) ao exceder, com aviso na UI. `GET /license`, `PATCH /license` (owner).
+- **Logo → Dashboard**: emblema/logo no menu e no cabeçalho leva ao Dashboard em ambas as verticais.
+- API: módulos `units`, `schedules`, `license`; `displays` aceita `unitId` e resolve conteúdo por agendamento. Doc: [signage.md](./signage.md).
+
 ## 2026-11-18 — Validação de deploy (Coolify)
 
 - Simulação do upgrade `main` → Fase 7 com o compose de produção: tudo healthy, migrações e migração de segredos OK ([deploy-checklist.md](./deploy-checklist.md))

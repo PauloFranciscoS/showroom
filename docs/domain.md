@@ -20,7 +20,14 @@
 - **TvDevice**: vínculo permanente da TV de **quadra** (deviceToken, connectionStatus)
 - **Playlist**: lista reutilizável de items (`media` | `youtube` | `url`) com `durationSec`; `tickerMessage` opcional — rodapé na TV da quadra em `presentationMode: broadcast` enquanto essa playlist está a passar
 - **defaultPlaylistId** (no Establishment): propaganda padrão — TV de quadra em `broadcast` sem vídeo/playlist própria e TVs de divulgação sem `playlistId`
-- **DisplayScreen**: TV de **divulgação**; `playlistId` → Playlist (legado: JSON de IDs de mídia)
+- **DisplayScreen**: TV de **divulgação**; `playlistId` → Playlist (legado: JSON de IDs de mídia). Em signage, vincula-se a uma **Unidade** por `unitId`; `contentVersion`/`syncedVersion` derivam o status (ativa/offline/desincronizada) no Dashboard
+
+### Sinalização (signage)
+
+Ver [signage.md](./signage.md). Entidades próprias (não existem na vertical arena):
+- **Unit (Unidade)**: local/filial do cliente onde ficam as TVs. `name`, `address?`, `notes?`. As TVs e os agendamentos pertencem a uma unidade. **Não é uma quadra renomeada** — `Court` segue só para arena.
+- **ContentSchedule (Agendamento)**: playlist exibida numa unidade numa janela de horário/dias (`startMinute`/`endMinute`, `weekdays`, `priority`). Resolução na TV: agendamento ativo → playlist própria → padrão → legado.
+- **Licença** (no Establishment): `licensePlan`, `maxUnits`, `maxDevicesPerUnit` — travam cadastro de unidades e de dispositivos por unidade.
 - **Booking**: reserva de agenda (≠ CourtSession). Status `scheduled` | `checked_in` | `cancelled` | `no_show` | `completed`. Fonte `internal` | `api`. Pode ligar a uma `CourtSession` via `courtSessionId`. Overlap na mesma quadra é rejeitado. Transferência de slot só antes de iniciar (ou após encerrar) a sessão.
 - **NotificationOutbox**: fila de e-mail/WhatsApp (`pending`/`sent`/`failed`/`cancelled`) com `idempotencyKey` e `scheduledFor` ajustado ao horário comercial. WhatsApp via OpenWA (número dedicado; cliente não oficial) ou Meta Cloud API / log
 

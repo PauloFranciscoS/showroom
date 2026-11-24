@@ -2,12 +2,13 @@
 
 Sistema de **sinalização digital para lojas** (padarias, farmácias, comércio): TVs de divulgação exibindo promoções, cardápio e avisos, geridas por um painel simples. Mídia no **Cloudflare R2**, numa pasta por cliente. Modelo: **um repositório, um deploy por cliente** no Coolify.
 
-> Base técnica: motor do ArenaSport em `PRODUCT_MODE=signage` (esconde quadras/placar/agenda). Sobra o essencial: **Mídia, Playlists, TVs de divulgação, Usuários, Configuração**.
+> Base técnica: motor do ArenaSport em `PRODUCT_MODE=signage` (esconde quadras/placar/agenda). Sobra o essencial: **Dashboard, Agendamento, Unidades, Mídia/Playlists, TVs de divulgação, Usuários, Configuração**.
 
 ## Índice
 
 | Página | O que cobre |
 |--------|-------------|
+| [Sinalização (Digital Signage)](signage.md) | Modelo do produto: **Unidades**, dispositivos, **agendamento de conteúdo**, status das TVs (ativas/offline/desincronizadas) e **licença/plano**. |
 | [Deploy de um cliente](deploy.md) | Passo a passo no Coolify + Cloudflare R2, com as **lições** (https, subdomínio de 1 nível, mapeamento de domínio por serviço). **Comece aqui.** |
 | [Ambiente Showroom](showroom.md) | O ambiente de demonstração (`showroom.pfstech.com.br`) para apresentar a qualquer prospect. |
 | [Arquitetura](architecture.md) | Apps (api/admin/tv/gateway), fluxo e componentes. |
@@ -16,9 +17,9 @@ Sistema de **sinalização digital para lojas** (padarias, farmácias, comércio
 
 ## Como funciona (resumo)
 
-- **Painel** (`apps/admin`, Next.js): o lojista gere mídias, playlists e TVs.
+- **Painel** (`apps/admin`, Next.js): o lojista gere unidades, mídias, playlists, agendamentos e TVs; o **Dashboard** mostra o status das TVs (ativas/offline/desincronizadas). Detalhes em [signage.md](signage.md).
 - **TV** (`apps/tv`): abre em `/?mode=display`, pareia por código e roda a playlist em tela cheia (a "vitrine").
-- **API** (`apps/api`, NestJS + Prisma): auth, mídia, playlists, realtime (Socket.IO). No boot, em modo signage, cria o estabelecimento sem quadras e já deixa uma playlist **Vitrine** + uma **TV da Loja**.
+- **API** (`apps/api`, NestJS + Prisma): auth, mídia, playlists, unidades, agendamento, licença, realtime (Socket.IO). No boot, em modo signage, cria o estabelecimento sem quadras e já deixa uma playlist **Vitrine**, uma **Unidade** e uma **TV da Loja** vinculada.
 - **Gateway** (nginx): entrada única — `/api` e `/socket.io` → API, resto → painel.
 - **Postgres**: banco por cliente.
 - **Mídia**: Cloudflare R2, pasta própria do cliente (ex.: `showroom/`, `josepan/`), separada das demais.
