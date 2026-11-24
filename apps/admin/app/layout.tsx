@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description: IS_SIGNAGE
     ? 'Gestão das TVs e da vitrine da loja'
     : 'Quadras, TVs e placar da arena',
+  icons: { icon: '/favicon.svg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

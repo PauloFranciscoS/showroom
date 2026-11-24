@@ -131,7 +131,7 @@ export function AppShell({
   useEffect(() => {
     if (typeof document === 'undefined') return;
     document.title = `${displayEst} · ${BRAND_NAME}`;
-    const href = logoUrl || '/favicon.ico';
+    const href = logoUrl || '/favicon.svg';
     let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
     if (!link) {
       link = document.createElement('link');
