@@ -16,10 +16,13 @@ const SIDEBAR_KEY = 'arenasport_sidebar_collapsed';
 // `modes` restringe o item a certas verticais; ausente = aparece em todas.
 const NAV = [
   { href: '/dashboard', label: 'Operação', group: 'principal', modes: ['arena'] },
+  { href: '/dashboard', label: 'Dashboard', group: 'principal', modes: ['signage'] },
   { href: '/agenda', label: 'Agenda', group: 'principal', modes: ['arena'] },
+  { href: '/agendamento', label: 'Agendamento', group: 'principal', modes: ['signage'] },
   { href: '/avaliacoes', label: 'Avaliações', group: 'principal', modes: ['arena'] },
   { href: '/cadastros', label: 'Visão geral', group: 'cadastros', modes: ['arena'] },
   { href: '/cadastros/courts', label: 'Quadras', group: 'cadastros', modes: ['arena'] },
+  { href: '/cadastros/units', label: 'Unidades', group: 'cadastros', modes: ['signage'] },
   { href: '/cadastros/game-types', label: 'Modalidades', group: 'cadastros', modes: ['arena'] },
   { href: '/cadastros/media', label: 'Mídia', group: 'cadastros' },
   { href: '/cadastros/displays', label: 'TVs divulgação', group: 'cadastros' },
@@ -52,6 +55,10 @@ function isAdminRole(role?: Me['role']) {
 
 function crumbFor(pathname: string) {
   const b = BRAND_NAME;
+  if (pathname.startsWith('/dashboard'))
+    return PRODUCT_MODE === 'signage' ? `${b} / Dashboard` : `${b} / Operação`;
+  if (pathname.startsWith('/agendamento')) return `${b} / Agendamento`;
+  if (pathname.startsWith('/cadastros/units')) return `${b} / Cadastros / Unidades`;
   if (pathname.startsWith('/courts/')) return `${b} / Operação / Quadra`;
   if (pathname.startsWith('/agenda')) return `${b} / Agenda`;
   if (pathname.startsWith('/cadastros/courts')) return `${b} / Cadastros / Quadras`;
@@ -160,8 +167,10 @@ export function AppShell({
       <div className="erp-brand">
         <div className="erp-brand-row">
           {logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="erp-brand-logo" src={logoUrl} alt="" />
+            <Link href={HOME_PATH} aria-label={`${BRAND_NAME} — ir para o Dashboard`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="erp-brand-logo" src={logoUrl} alt="" />
+            </Link>
           ) : null}
           <div style={{ minWidth: 0 }}>
             <Link href={HOME_PATH}>{BRAND_NAME}</Link>
@@ -287,8 +296,10 @@ export function AppShell({
             </div>
             <div className="erp-topbar-brand">
               {logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img className="erp-topbar-logo" src={logoUrl} alt="" />
+                <Link href={HOME_PATH} aria-label={`${BRAND_NAME} — ir para o Dashboard`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="erp-topbar-logo" src={logoUrl} alt="" />
+                </Link>
               ) : null}
               <div>
                 <p className="erp-crumb muted">{crumbFor(pathname)}</p>

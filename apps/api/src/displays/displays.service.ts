@@ -13,6 +13,12 @@ import { AuditService, type AuditActor } from '../audit/audit.service';
 import { generateToken } from '../common/crypto.util';
 import { RealtimeGateway } from '../realtime/realtime.gateway';
 import { PlaylistsService } from '../playlists/playlists.service';
+import { SchedulesService } from '../schedules/schedules.service';
+import { LicenseService } from '../license/license.service';
+import type { DeviceStatusSummary, DeviceSyncStatus } from '@arenasport/shared';
+
+/** Sem heartbeat há mais que isto → TV considerada offline (heartbeat ~15s). */
+const ONLINE_WINDOW_MS = 90_000;
 
 @Injectable()
 export class DisplaysService {
@@ -20,6 +26,8 @@ export class DisplaysService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly playlists: PlaylistsService,
+    private readonly schedules: SchedulesService,
+    private readonly license: LicenseService,
     @Inject(forwardRef(() => RealtimeGateway))
     private readonly realtime: RealtimeGateway,
   ) {}
@@ -28,14 +36,60 @@ export class DisplaysService {
     return this.prisma.displayScreen.findMany({
       where: { establishmentId },
       orderBy: { name: 'asc' },
+      include: { unit: { select: { id: true, name: true } } },
     });
   }
 
-  async create(establishmentId: string, name: string, actor?: AuditActor) {
+  /** Resumo de status das TVs para o dashboard (ativas / offline / desincronizadas). */
+  async statusSummary(establishmentId: string): Promise<DeviceStatusSummary> {
+    const screens = await this.prisma.displayScreen.findMany({
+      where: { establishmentId },
+      orderBy: { name: 'asc' },
+      include: { unit: { select: { id: true, name: true } } },
+    });
+    const now = Date.now();
+    const devices = screens.map((s) => {
+      const fresh = !!s.lastSeenAt && now - s.lastSeenAt.getTime() <= ONLINE_WINDOW_MS;
+      let status: DeviceSyncStatus;
+      if (!fresh) status = 'offline';
+      else if (s.syncedVersion < s.contentVersion) status = 'desynced';
+      else status = 'active';
+      return {
+        id: s.id,
+        name: s.name,
+        unitId: s.unitId ?? null,
+        unitName: s.unit?.name ?? null,
+        status,
+        connectionStatus: s.connectionStatus,
+        lastSeenAt: s.lastSeenAt ? s.lastSeenAt.toISOString() : null,
+        paired: !!s.deviceToken,
+      };
+    });
+    return {
+      total: devices.length,
+      active: devices.filter((d) => d.status === 'active').length,
+      offline: devices.filter((d) => d.status === 'offline').length,
+      desynced: devices.filter((d) => d.status === 'desynced').length,
+      devices,
+    };
+  }
+
+  async create(
+    establishmentId: string,
+    data: { name: string; unitId?: string | null },
+    actor?: AuditActor,
+  ) {
+    await this.license.assertActive(establishmentId);
+    const unitId = data.unitId?.trim() || null;
+    if (unitId) {
+      await this.assertUnit(establishmentId, unitId);
+      await this.license.assertCanAttachDevice(establishmentId, unitId);
+    }
     const created = await this.prisma.displayScreen.create({
       data: {
         establishmentId,
-        name: name.trim(),
+        name: data.name.trim(),
+        unitId,
         playlist: [],
       },
     });
@@ -60,6 +114,7 @@ export class DisplaysService {
       message?: string | null;
       playlist?: string[];
       playlistId?: string | null;
+      unitId?: string | null;
     },
     actor?: AuditActor,
   ) {
@@ -70,6 +125,24 @@ export class DisplaysService {
     if (data.playlistId) {
       await this.playlists.get(establishmentId, data.playlistId);
     }
+
+    // Novo vínculo de unidade: valida posse e trava de licença (ignora o próprio dispositivo).
+    let nextUnitId: string | null | undefined;
+    if (data.unitId !== undefined) {
+      nextUnitId = data.unitId === null || data.unitId === '' ? null : data.unitId;
+      if (nextUnitId && nextUnitId !== before.unitId) {
+        await this.assertUnit(establishmentId, nextUnitId);
+        await this.license.assertCanAttachDevice(establishmentId, nextUnitId, id);
+      }
+    }
+
+    // Conteúdo efetivo mudou? (faixa, playlist própria, legado ou unidade → agendamentos diferentes)
+    const contentChanged =
+      data.message !== undefined ||
+      data.playlist !== undefined ||
+      data.playlistId !== undefined ||
+      (nextUnitId !== undefined && nextUnitId !== before.unitId);
+
     const updated = await this.prisma.displayScreen.update({
       where: { id },
       data: {
@@ -82,6 +155,8 @@ export class DisplaysService {
             : data.playlistId === null || data.playlistId === ''
               ? null
               : data.playlistId,
+        unitId: nextUnitId,
+        contentVersion: contentChanged ? { increment: 1 } : undefined,
       },
     });
     if (actor) {
@@ -164,6 +239,8 @@ export class DisplaysService {
         pairingCode: code.toUpperCase(),
         connectionStatus: 'offline',
         lastSeenAt: null,
+        // Ao parear, a TV recebe o estado atual → marca como sincronizada.
+        syncedVersion: screen.contentVersion,
       },
     });
 
@@ -229,7 +306,8 @@ export class DisplaysService {
     if (!screen) throw new NotFoundException('Display não encontrado');
     await this.prisma.displayScreen.update({
       where: { id: screen.id },
-      data: { connectionStatus: 'online', lastSeenAt: new Date() },
+      // Ao entregar o estado, a TV fica em dia com a versão de conteúdo atual.
+      data: { connectionStatus: 'online', lastSeenAt: new Date(), syncedVersion: screen.contentVersion },
     });
     return { ok: true, kind: 'display' as const, state: await this.buildState(screen.id) };
   }
@@ -239,7 +317,7 @@ export class DisplaysService {
     if (!screen) throw new NotFoundException('Display não encontrado');
     await this.prisma.displayScreen.update({
       where: { id: screen.id },
-      data: { connectionStatus: 'online', lastSeenAt: new Date() },
+      data: { connectionStatus: 'online', lastSeenAt: new Date(), syncedVersion: screen.contentVersion },
     });
     return { ok: true, state: await this.buildState(screen.id) };
   }
@@ -248,15 +326,45 @@ export class DisplaysService {
     const screen = await this.prisma.displayScreen.findUnique({ where: { id } });
     if (!screen) throw new NotFoundException('Display não encontrado');
 
-    let playlist: Awaited<ReturnType<PlaylistsService['resolveItems']>> = [];
-    let effectivePlaylistId = screen.playlistId;
-    if (!effectivePlaylistId) {
-      const est = await this.prisma.establishment.findUnique({
-        where: { id: screen.establishmentId },
-        select: { defaultPlaylistId: true },
-      });
-      effectivePlaylistId = est?.defaultPlaylistId ?? null;
+    // Licença: inadimplência/expiração/invalidez bloqueia a reprodução (TV fica sem conteúdo).
+    const licenseStatus = await this.license.status(screen.establishmentId);
+    const licenseBlocked =
+      licenseStatus === 'blocked' || licenseStatus === 'expired' || licenseStatus === 'invalid';
+    if (licenseBlocked) {
+      return {
+        id: screen.id,
+        name: screen.name,
+        message: screen.message,
+        playlistId: null,
+        playlist: [] as Awaited<ReturnType<PlaylistsService['resolveItems']>>,
+        contentVersion: screen.contentVersion,
+        licenseBlocked: true,
+        licenseStatus,
+        serverTime: new Date().toISOString(),
+      };
     }
+
+    const est = await this.prisma.establishment.findUnique({
+      where: { id: screen.establishmentId },
+      select: { defaultPlaylistId: true, timezone: true },
+    });
+
+    let playlist: Awaited<ReturnType<PlaylistsService['resolveItems']>> = [];
+    let effectivePlaylistId: string | null = null;
+
+    // 1. Agendamento de conteúdo ativo na unidade do dispositivo (signage).
+    if (screen.unitId) {
+      effectivePlaylistId = await this.schedules.resolveActivePlaylistId(
+        screen.establishmentId,
+        screen.unitId,
+        est?.timezone || 'America/Sao_Paulo',
+      );
+    }
+    // 2. Playlist própria do dispositivo.
+    if (!effectivePlaylistId) effectivePlaylistId = screen.playlistId;
+    // 3. Playlist padrão do estabelecimento.
+    if (!effectivePlaylistId) effectivePlaylistId = est?.defaultPlaylistId ?? null;
+
     if (effectivePlaylistId) {
       const pl = await this.prisma.playlist.findFirst({
         where: { id: effectivePlaylistId, establishmentId: screen.establishmentId },
@@ -283,6 +391,9 @@ export class DisplaysService {
       message: screen.message,
       playlistId: effectivePlaylistId,
       playlist,
+      contentVersion: screen.contentVersion,
+      licenseBlocked: false,
+      licenseStatus,
       serverTime: new Date().toISOString(),
     };
   }
@@ -293,6 +404,11 @@ export class DisplaysService {
     });
     if (!screen) throw new NotFoundException('Ecrã não encontrado');
     return screen;
+  }
+
+  private async assertUnit(establishmentId: string, unitId: string) {
+    const unit = await this.prisma.unit.findFirst({ where: { id: unitId, establishmentId } });
+    if (!unit) throw new BadRequestException('Unidade inválida');
   }
 
   private async assertMedia(establishmentId: string, ids: string[]) {

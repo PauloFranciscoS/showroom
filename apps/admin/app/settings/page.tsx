@@ -8,6 +8,7 @@ import { AmbienteTab } from '@/components/settings/AmbienteTab';
 import { AuditoriaTab } from '@/components/settings/AuditoriaTab';
 import { EmailTab } from '@/components/settings/EmailTab';
 import { IntegracoesTab } from '@/components/settings/IntegracoesTab';
+import { LicencaTab } from '@/components/settings/LicencaTab';
 import { MidiaTab } from '@/components/settings/MidiaTab';
 import { WhatsappTab } from '@/components/settings/WhatsappTab';
 import { TABS, type Est, type Tab } from '@/components/settings/types';
@@ -96,6 +97,7 @@ export default function SettingsPage() {
       {/* Abas sempre montadas (renderizam null quando inativas) para manter o estado ao trocar. */}
       <AmbienteTab est={shared} active={tab === 'ambiente'} {...tabProps} />
       <MidiaTab est={shared} active={tab === 'midia'} {...tabProps} />
+      <LicencaTab active={tab === 'licenca'} {...tabProps} />
       <EmailTab est={shared} active={tab === 'email'} {...tabProps} />
       <IntegracoesTab est={shared} active={tab === 'integracoes'} {...tabProps} />
       <WhatsappTab est={shared} active={tab === 'whatsapp'} {...tabProps} />

@@ -192,45 +192,15 @@ export function MidiaTab({ est, active, setError, reportError }: SettingsEstTabP
 
           {mediaConfig.provider === 'cloudflare' ? (
             <>
-              <label className="stack" id="media-field-publicBaseUrl" style={{ gap: 4 }}>
-                <span className="muted">URL pública</span>
-                <input
-                  className={mediaInputClass('publicBaseUrl')}
-                  placeholder="https://pub-….r2.dev"
-                  value={mediaConfig.cloudflare?.publicBaseUrl || ''}
-                  onChange={(e) => {
-                    clearMediaField('publicBaseUrl');
-                    setMediaConfig((p) => ({
-                      ...p,
-                      cloudflare: { ...p.cloudflare, publicBaseUrl: e.target.value },
-                    }));
-                  }}
-                />
-                {mediaErrors.publicBaseUrl ? (
-                  <span className="field-error">{mediaErrors.publicBaseUrl}</span>
-                ) : null}
-              </label>
-              <label className="stack" id="media-field-folderPath" style={{ gap: 4 }}>
-                <span className="muted">Caminho / pasta</span>
-                <input
-                  className={mediaInputClass('folderPath')}
-                  value={mediaConfig.cloudflare?.folderPath || ''}
-                  onChange={(e) => {
-                    clearMediaField('folderPath');
-                    setMediaConfig((p) => ({
-                      ...p,
-                      cloudflare: { ...p.cloudflare, folderPath: e.target.value },
-                    }));
-                  }}
-                />
-                {mediaErrors.folderPath ? (
-                  <span className="field-error">{mediaErrors.folderPath}</span>
-                ) : null}
-              </label>
+              <p className="muted" style={{ margin: 0, fontSize: '0.85rem' }}>
+                Use os mesmos nomes do painel da Cloudflare (R2 → Manage R2 API Tokens / Bucket
+                Settings). Cole cada valor no campo correspondente.
+              </p>
               <label className="stack" id="media-field-accountId" style={{ gap: 4 }}>
-                <span className="muted">Account ID R2</span>
+                <span className="muted">Account ID</span>
                 <input
                   className={mediaInputClass('accountId')}
+                  placeholder="ID da conta (32 caracteres hexadecimais)"
                   value={mediaConfig.cloudflare?.accountId || ''}
                   onChange={(e) => {
                     clearMediaField('accountId');
@@ -244,27 +214,11 @@ export function MidiaTab({ est, active, setError, reportError }: SettingsEstTabP
                   <span className="field-error">{mediaErrors.accountId}</span>
                 ) : null}
               </label>
-              <label className="stack" id="media-field-bucket" style={{ gap: 4 }}>
-                <span className="muted">Bucket</span>
-                <input
-                  className={mediaInputClass('bucket')}
-                  value={mediaConfig.cloudflare?.bucket || ''}
-                  onChange={(e) => {
-                    clearMediaField('bucket');
-                    setMediaConfig((p) => ({
-                      ...p,
-                      cloudflare: { ...p.cloudflare, bucket: e.target.value },
-                    }));
-                  }}
-                />
-                {mediaErrors.bucket ? (
-                  <span className="field-error">{mediaErrors.bucket}</span>
-                ) : null}
-              </label>
               <label className="stack" id="media-field-accessKeyId" style={{ gap: 4 }}>
                 <span className="muted">Access Key ID</span>
                 <input
                   className={mediaInputClass('accessKeyId')}
+                  placeholder="ID da chave de acesso (token R2)"
                   value={mediaConfig.cloudflare?.accessKeyId || ''}
                   onChange={(e) => {
                     clearMediaField('accessKeyId');
@@ -284,6 +238,7 @@ export function MidiaTab({ est, active, setError, reportError }: SettingsEstTabP
                   className={mediaInputClass('secretAccessKey')}
                   type="password"
                   autoComplete="new-password"
+                  placeholder="Chave de acesso secreta (só aparece ao criar o token)"
                   value={mediaConfig.cloudflare?.secretAccessKey || ''}
                   onChange={(e) => {
                     clearMediaField('secretAccessKey');
@@ -295,6 +250,63 @@ export function MidiaTab({ est, active, setError, reportError }: SettingsEstTabP
                 />
                 {mediaErrors.secretAccessKey ? (
                   <span className="field-error">{mediaErrors.secretAccessKey}</span>
+                ) : null}
+              </label>
+              <label className="stack" id="media-field-bucket" style={{ gap: 4 }}>
+                <span className="muted">Bucket Name</span>
+                <input
+                  className={mediaInputClass('bucket')}
+                  placeholder="Nome do bucket (ex.: sport)"
+                  value={mediaConfig.cloudflare?.bucket || ''}
+                  onChange={(e) => {
+                    clearMediaField('bucket');
+                    setMediaConfig((p) => ({
+                      ...p,
+                      cloudflare: { ...p.cloudflare, bucket: e.target.value },
+                    }));
+                  }}
+                />
+                {mediaErrors.bucket ? (
+                  <span className="field-error">{mediaErrors.bucket}</span>
+                ) : null}
+              </label>
+              <label className="stack" id="media-field-publicBaseUrl" style={{ gap: 4 }}>
+                <span className="muted">Public URL / Custom Domain</span>
+                <input
+                  className={mediaInputClass('publicBaseUrl')}
+                  placeholder="https://pub-….r2.dev ou domínio próprio"
+                  value={mediaConfig.cloudflare?.publicBaseUrl || ''}
+                  onChange={(e) => {
+                    clearMediaField('publicBaseUrl');
+                    setMediaConfig((p) => ({
+                      ...p,
+                      cloudflare: { ...p.cloudflare, publicBaseUrl: e.target.value },
+                    }));
+                  }}
+                />
+                {mediaErrors.publicBaseUrl ? (
+                  <span className="field-error">{mediaErrors.publicBaseUrl}</span>
+                ) : null}
+              </label>
+              <label className="stack" id="media-field-folderPath" style={{ gap: 4 }}>
+                <span className="muted">Pasta / prefixo (opcional)</span>
+                <input
+                  className={mediaInputClass('folderPath')}
+                  placeholder="Deixe em branco para salvar na raiz do bucket"
+                  value={mediaConfig.cloudflare?.folderPath || ''}
+                  onChange={(e) => {
+                    clearMediaField('folderPath');
+                    setMediaConfig((p) => ({
+                      ...p,
+                      cloudflare: { ...p.cloudflare, folderPath: e.target.value },
+                    }));
+                  }}
+                />
+                <span className="muted" style={{ fontSize: '0.85rem' }}>
+                  Subpasta dentro do bucket (ex.: nome do cliente). Em branco = raiz do bucket.
+                </span>
+                {mediaErrors.folderPath ? (
+                  <span className="field-error">{mediaErrors.folderPath}</span>
                 ) : null}
               </label>
             </>

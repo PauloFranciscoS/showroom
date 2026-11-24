@@ -8,6 +8,8 @@ import { fetchMe, type Me } from '@/lib/me';
 import { buildCourtAlerts } from '@/lib/court-alerts';
 import { startVisibleInterval } from '@/lib/poll';
 import { useCourtEvents } from '@/lib/realtime';
+import { IS_SIGNAGE } from '@/lib/brand';
+import { SignageDashboard } from '@/components/SignageDashboard';
 
 type Court = {
   id: string;
@@ -53,6 +55,14 @@ function sessionLabel(court: Court) {
 }
 
 export default function DashboardPage() {
+  // Signage: dashboard de status das TVs (sem quadras). Constante de build — ramo estável.
+  if (IS_SIGNAGE) {
+    return <SignageDashboard />;
+  }
+  return <ArenaDashboard />;
+}
+
+function ArenaDashboard() {
   const [me, setMe] = useState<Me | null>(null);
   const [courts, setCourts] = useState<Court[]>([]);
   const [error, setError] = useState('');

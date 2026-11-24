@@ -96,19 +96,57 @@ model Establishment {
   defaultPlaylist   Playlist? @relation("EstablishmentDefaultPlaylist", fields: [defaultPlaylistId], references: [id], onDelete: SetNull)
   /// Textos do rodapé na TV da quadra sem horário (linhas ou separador | / dois espaços)
   broadcastTickerMessage String?
+  /// Licença/plano do cliente (signage). Travas em dois níveis: nº de unidades e nº de dispositivos por unidade.
+  licensePlan       String  @default("standard")
+  /// Máximo de Unidades cadastradas permitido pelo plano.
+  maxUnits          Int     @default(2)
+  /// Máximo de Dispositivos (TVs) por Unidade permitido pelo plano.
+  maxDevicesPerUnit Int     @default(5)
+  /// Chave de licença ativada pelo cliente (assinada pelo serviço de licenciamento). Nulo = sem chave.
+  licenseKey        String?
+  /// Estado da licença: active | trial | blocked | expired | invalid. `blocked` = inadimplência.
+  licenseStatus     String  @default("active")
+  /// Validade da licença (da chave). Nulo = sem expiração.
+  licenseExpiresAt  DateTime?
+  /// Para quem a licença foi emitida (nome/slug do cliente, vindo da chave).
+  licensedTo        String?
+  /// Última validação bem-sucedida da chave.
+  licenseValidatedAt DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   users              User[]
   courts             Court[]
+  units              Unit[]
   gameTypes          GameType[]
   mediaAssets        MediaAsset[]
   bookings           Booking[]
   displayScreens     DisplayScreen[]
   playlists          Playlist[]
+  contentSchedules   ContentSchedule[]
   notificationOutbox NotificationOutbox[]
   feedbackRequests   FeedbackRequest[]
   auditLogs          AuditLog[]
+}
+
+/// Unidade (local/filial do cliente onde ficam as TVs de divulgação). Signage.
+model Unit {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  name            String
+  /// Endereço/identificação opcional do local.
+  address         String?
+  notes           String?
+  /// Arquivada: some das listas, mas mantém histórico.
+  archivedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  displays        DisplayScreen[]
+  schedules       ContentSchedule[]
+
+  @@index([establishmentId])
 }
 
 model User {
@@ -248,6 +286,7 @@ model Playlist {
 
   displays        DisplayScreen[]
   courts          Court[]
+  contentSchedules ContentSchedule[]
   defaultForEstablishments Establishment[] @relation("EstablishmentDefaultPlaylist")
 
   @@index([establishmentId])
@@ -258,10 +297,17 @@ model DisplayScreen {
   establishmentId  String
   establishment    Establishment    @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
   name             String
+  /// Unidade (local/filial) onde o dispositivo está. Signage.
+  unitId           String?
+  unit             Unit?            @relation(fields: [unitId], references: [id], onDelete: SetNull)
   deviceToken      String?          @unique
   pairingCode      String?
   connectionStatus ConnectionStatus @default(offline)
   lastSeenAt       DateTime?
+  /// Versão do conteúdo efetivo. Incrementa quando o conteúdo que a TV deve exibir muda.
+  contentVersion   Int              @default(0)
+  /// Última versão que a TV confirmou ter recebido (ajustada quando o servidor entrega o estado).
+  syncedVersion    Int              @default(0)
   message          String?
   /// Lista ordenada de MediaAsset.id (legado; preferir playlistId)
   playlist         Json             @default("[]")
@@ -271,6 +317,38 @@ model DisplayScreen {
   updatedAt        DateTime         @updatedAt
 
   @@index([establishmentId])
+  @@index([playlistId])
+  @@index([unitId])
+}
+
+/// Agendamento de conteúdo (signage): vincula uma Playlist a uma Unidade numa janela de horário/dias.
+model ContentSchedule {
+  id              String        @id @default(cuid())
+  establishmentId String
+  establishment   Establishment @relation(fields: [establishmentId], references: [id], onDelete: Cascade)
+  unitId          String
+  unit            Unit          @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  playlistId      String
+  playlist        Playlist      @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  name            String
+  /// Início da janela diária em minutos desde a meia-noite (0..1439). Nulo = dia todo.
+  startMinute     Int?
+  /// Fim da janela diária em minutos desde a meia-noite (1..1440). Nulo = dia todo.
+  endMinute       Int?
+  /// Dias da semana ativos (0=Dom .. 6=Sáb). Lista vazia = todos os dias.
+  weekdays        Int[]
+  /// Data a partir da qual o agendamento entra no ar (campanha futura). Nulo = sem início.
+  startsOn        DateTime?     @db.Date
+  /// Data até à qual o agendamento fica no ar (inclusive). Nulo = sem fim.
+  endsOn          DateTime?     @db.Date
+  /// Maior prioridade vence quando mais de um agendamento está ativo ao mesmo tempo.
+  priority        Int           @default(0)
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([establishmentId])
+  @@index([unitId])
   @@index([playlistId])
 }
 

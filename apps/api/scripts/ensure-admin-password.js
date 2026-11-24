@@ -61,6 +61,16 @@ async function ensureSignageDefaults(prisma, establishment) {
       data: { defaultPlaylistId: playlist.id },
     });
   }
+  // Unidade padrão (local/filial) onde ficam as TVs.
+  let unit = await prisma.unit.findFirst({
+    where: { establishmentId: establishment.id, archivedAt: null },
+    orderBy: { createdAt: 'asc' },
+  });
+  if (!unit) {
+    unit = await prisma.unit.create({
+      data: { establishmentId: establishment.id, name: establishment.name || 'Loja' },
+    });
+  }
   const screen = await prisma.displayScreen.findFirst({
     where: { establishmentId: establishment.id },
   });
@@ -69,9 +79,15 @@ async function ensureSignageDefaults(prisma, establishment) {
       data: {
         establishmentId: establishment.id,
         name: 'TV da Loja',
+        unitId: unit.id,
         playlist: [],
         playlistId: playlist.id,
       },
+    });
+  } else if (!screen.unitId) {
+    await prisma.displayScreen.update({
+      where: { id: screen.id },
+      data: { unitId: unit.id },
     });
   }
   await ensureSignageMedia(prisma, establishment);
