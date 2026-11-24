@@ -10,8 +10,8 @@ esconde tudo de arena (quadras, placar, controles, agenda) e deixa só: **Mídia
 Playlists, TVs de divulgação, Usuários, Configuração**.
 
 ## Repositório
-- GitHub: `PauloFranciscoS/sinalizacao` (privado), branch `main`.
-- Local: `C:\Users\Paulo.Santos\Documents\GitHub\sinalizacao`.
+- GitHub: `PauloFranciscoS/showroom` (privado), branch `main`.
+- Local: `C:\Users\Paulo.Santos\Documents\GitHub\sinalizacao` (pasta ainda não renomeada; renomear manualmente quando conveniente).
 - Deriva do ArenaSport (`C:\Users\...\ArenaSport`); nomes de pacote ainda são `@arenasport/*`.
 
 ## Estrutura

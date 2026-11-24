@@ -21,7 +21,7 @@ funcionou no ambiente **showroom** — siga na ordem.
 ## Passo a passo
 
 ### 1. Repo e fonte
-Repo privado no GitHub (ex.: `PauloFranciscoS/sinalizacao`) com acesso dado ao **GitHub App** do Coolify.
+Repo privado no GitHub (ex.: `PauloFranciscoS/showroom`) com acesso dado ao **GitHub App** do Coolify.
 
 ### 2. DNS (Cloudflare)
 Crie os dois registros **proxied**, 1 nível cada:
