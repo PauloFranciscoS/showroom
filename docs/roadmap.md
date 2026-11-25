@@ -113,6 +113,7 @@ Documentação de referência já existente (não duplicar aqui):
 |-------|--------|
 | Estado | `in_progress` |
 | Início | 2026-10-07 |
+| Validação | Smoke parcial em produção (2026-11-25): `showroom-app` saudável, `/api/health` 200 e webhook responde 400 a payload vazio; Drive OAuth e OpenWA ainda precisam de teste funcional com credenciais/sidecar reais. |
 | Depende de | Fase 2.1 `done` |
 
 ### Âmbito (código)

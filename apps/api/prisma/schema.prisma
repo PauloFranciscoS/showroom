@@ -104,6 +104,8 @@ model Establishment {
   maxDevicesPerUnit Int     @default(5)
   /// Chave de licença ativada pelo cliente (assinada pelo serviço de licenciamento). Nulo = sem chave.
   licenseKey        String?
+  /// ID da assinatura no Stripe (ou gateway) para webhook.
+  stripeSubscriptionId String?
   /// Estado da licença: active | trial | blocked | expired | invalid. `blocked` = inadimplência.
   licenseStatus     String  @default("active")
   /// Validade da licença (da chave). Nulo = sem expiração.

@@ -30,13 +30,15 @@ Estado roadmap: `done` (2026-10-07)
 
 ## Fase 3 — Configuração, mídia e WhatsApp
 
-Estado roadmap: `in_progress` (2026-10-07)
+Estado roadmap: `in_progress` (2026-10-07; smoke parcial em 2026-11-25)
 
 - [x] Abas Configuração: Ambiente | Mídia | E-mail | Integrações | WhatsApp | Auditoria
 - [x] Mídia: Drive dual-cred, pasta, rede guest/credenciais, test-connection
 - [x] OpenWA sidecar + whatsappConfig + proxy QR + adapter outbox
-- [ ] Validar em produção (Coolify): migração `whatsappConfig`, `OPENWA_API_KEY`, Drive OAuth
-- [ ] Fechar docs + roadmap → `done` após smoke test
+- [x] Smoke parcial em produção: `showroom-app` `running:healthy`, `/api/health` 200 e `POST /api/license/webhook` vazio retorna 400; o entrypoint executa `prisma migrate deploy` e aborta em erro.
+- [ ] Validar Drive OAuth em produção com credenciais/autorização reais e fluxo de conexão/teste.
+- [ ] Validar OpenWA com sidecar, `OPENWA_BASE_URL`/`OPENWA_API_KEY` e sessão QR. O compose padrão não inclui OpenWA; ausência dessas envs não comprova funcionamento.
+- [ ] Fechar docs + roadmap → `done` após smoke tests completos.
 
 ### Planeamento (sem código nesta fase)
 
