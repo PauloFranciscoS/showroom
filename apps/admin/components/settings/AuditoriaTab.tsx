@@ -3,7 +3,34 @@
 import { useEffect, useState } from 'react';
 import { useSaveFeedback } from '@/components/SaveFeedback';
 import { api } from '@/lib/api';
+import { IS_SIGNAGE } from '@/lib/brand';
 import type { AuditLog, SettingsTabProps } from './types';
+
+const ARENA_ONLY_ENTITIES = new Set(['Booking', 'CourtSession', 'Court', 'GameType']);
+
+const ENTITY_OPTIONS: { value: string; label: string }[] = [
+  { value: 'User', label: 'Utilizador' },
+  { value: 'Booking', label: 'Reserva' },
+  { value: 'CourtSession', label: 'Sessão de quadra' },
+  { value: 'Court', label: 'Quadra' },
+  { value: 'GameType', label: 'Tipo de jogo' },
+  { value: 'MediaAsset', label: 'Mídia' },
+  { value: 'Playlist', label: 'Playlist' },
+  { value: 'DisplayScreen', label: 'TV de divulgação' },
+  { value: 'ContentSchedule', label: 'Agendamento' },
+  { value: 'Unit', label: 'Unidade' },
+  { value: 'Establishment', label: 'Estabelecimento' },
+];
+
+const entityOptions = IS_SIGNAGE
+  ? ENTITY_OPTIONS.filter((o) => !ARENA_ONLY_ENTITIES.has(o.value))
+  : ENTITY_OPTIONS;
+
+const ENTITY_LABELS = Object.fromEntries(ENTITY_OPTIONS.map((o) => [o.value, o.label]));
+
+function entityLabel(entityType: string) {
+  return ENTITY_LABELS[entityType] || entityType;
+}
 
 export function AuditoriaTab({ active, reportError }: SettingsTabProps) {
   const feedback = useSaveFeedback();
@@ -44,14 +71,11 @@ export function AuditoriaTab({ active, reportError }: SettingsTabProps) {
             }}
           >
             <option value="">Todas as entidades</option>
-            <option value="User">User</option>
-            <option value="Booking">Booking</option>
-            <option value="CourtSession">CourtSession</option>
-            <option value="Court">Court</option>
-            <option value="GameType">GameType</option>
-            <option value="MediaAsset">MediaAsset</option>
-            <option value="DisplayScreen">DisplayScreen</option>
-            <option value="Establishment">Establishment</option>
+            {entityOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
           </select>
           <button
             className="btn secondary btn-sm"
@@ -92,7 +116,7 @@ export function AuditoriaTab({ active, reportError }: SettingsTabProps) {
                     {new Date(l.createdAt).toLocaleString('pt-BR')}
                   </td>
                   <td>{l.action}</td>
-                  <td className="mono">{l.entityType}</td>
+                  <td>{entityLabel(l.entityType)}</td>
                   <td>{l.summary}</td>
                   <td className="muted">{l.actorEmail || '—'}</td>
                 </tr>
