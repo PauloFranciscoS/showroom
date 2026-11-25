@@ -1,5 +1,6 @@
 /** Modo divulgação (lobby): playlist de mídia, mensagem rotativa e áudio. */
 import { els, showLobby } from './dom.js';
+import { BRAND_NAME } from './config.js';
 import {
   assignFrame,
   hideLobbyAudioHint,
@@ -15,6 +16,7 @@ let lobbyIndex = 0;
 /** @type {ReturnType<typeof setTimeout>|null} */
 let lobbyRotateTimer = null;
 let lobbySig = '';
+let lobbyLicenseBlocked = false;
 /** @type {string[]} */
 let lobbyTickerParts = [];
 let lobbyTickerIndex = 0;
@@ -52,6 +54,14 @@ function hideLobbyMedia() {
 
 /** @param {import('./state.js').MediaItem} [item] */
 function showLobbyItem(item) {
+  if (lobbyLicenseBlocked) {
+    if (els.blockedBrand) els.blockedBrand.textContent = BRAND_NAME || 'Vitrina';
+    els.lobbyBlocked?.classList.remove('hidden');
+    els.lobbyEmpty?.classList.add('hidden');
+    hideLobbyMedia();
+    return;
+  }
+  els.lobbyBlocked?.classList.add('hidden');
   if (!item) {
     els.lobbyEmpty?.classList.remove('hidden');
     hideLobbyMedia();
@@ -81,15 +91,18 @@ function showLobbyItem(item) {
       ? !(item.mimeType || '').startsWith('image/')
       : (item.mimeType || '').startsWith('video/');
 
+  const frame = els.lobbyImage?.parentElement;
   if (isVideo) {
     els.lobbyImage?.classList.add('hidden');
     els.lobbyVideo?.classList.remove('hidden');
+    frame?.style.removeProperty('--lobby-blur');
     startVideo(els.lobbyVideo, url, undefined, { muted: false });
   } else {
     els.lobbyVideo?.pause();
     els.lobbyVideo?.classList.add('hidden');
     els.lobbyImage?.classList.remove('hidden');
     if (els.lobbyImage) els.lobbyImage.src = url;
+    if (frame && url) frame.style.setProperty('--lobby-blur', `url("${url.replaceAll('"', '')}")`);
   }
 }
 
@@ -113,7 +126,7 @@ function lobbyStateSig(state) {
   const items = (state?.playlist || [])
     .map((item) => `${item.kind}:${item.embedUrl || item.url}:${item.durationSec}`)
     .join('|');
-  return `${state?.name || ''}\n${items}`;
+  return `${state?.name || ''}\n${state?.licenseBlocked ? 'blocked' : 'active'}\n${items}`;
 }
 
 /** @param {string} [message] */
@@ -178,6 +191,7 @@ function renderLobbyMessage(message) {
 export function applyLobbyState(state) {
   if (!state) return;
   showLobby();
+  lobbyLicenseBlocked = Boolean(state.licenseBlocked);
   if (els.lobbyName) els.lobbyName.textContent = state.name || 'Divulgação';
   renderLobbyMessage(state.message);
   const sig = lobbyStateSig(state);
@@ -189,14 +203,13 @@ export function applyLobbyState(state) {
   scheduleLobbyRotate();
 }
 
-/** Clique na dica ou primeira tecla desbloqueiam o áudio (autoplay com som). */
+/** Clique na dica, toque ou tecla de controle remoto desbloqueiam o áudio (autoplay com som). */
 export function initDisplayAudioUi() {
   els.lobbyAudioHint?.addEventListener('click', () => unlockLobbyAudio());
-  document.addEventListener(
-    'keydown',
-    () => {
-      if (!els.lobbyAudioHint?.classList.contains('hidden')) unlockLobbyAudio();
-    },
-    { once: true },
-  );
+  window.addEventListener('keydown', () => {
+    unlockLobbyAudio();
+  });
+  window.addEventListener('click', () => {
+    unlockLobbyAudio();
+  });
 }

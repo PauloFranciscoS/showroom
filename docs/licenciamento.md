@@ -119,15 +119,18 @@ Autenticação do deploy via `Authorization: Bearer <ApiKey>` (uma por licença/
   devolve `licenseBlocked:true` e lista vazia quando a conta não está ativa).
 - UI: aba **Licença** nas Configurações (ver estado e ativar chave). Sem painel de simular bloqueio.
 
-### Falta (para fechar a frente 2)
-1. **Job de sincronização de status (poll):** no sistema principal, um worker que a cada X horas chama
-   `GET {painel}/v1/licenses/:key/status` (com `LICENSE_API_URL` + `LICENSE_API_KEY`) e grava
+### Implementado (frente 2) — Nov/2026
+1. ✅ **Job de sincronização de status (poll):** `LicenseSyncService` — roda a cada X horas
+   (`LICENSE_POLL_HOURS`, default 6), consulta `GET {painel}/v1/licenses/:key/status` e grava
    `licenseStatus`/`licenseExpiresAt`. Sem rede ou erro → mantém o último estado (tolerância a falha).
-2. **Endpoint de webhook:** `POST /api/license/webhook` no sistema principal, validando HMAC do painel,
-   para corte imediato.
-3. **UX de bloqueio na TV (`apps/tv`):** ao receber `licenseBlocked:true`, mostrar uma tela neutra
-   («Conteúdo indisponível — contate o suporte») em vez de ficar preto. Hoje a TV só fica sem playlist.
-4. **Banner global no painel** quando `status != active`, com link para regularizar.
+2. ✅ **Endpoint de webhook:** `POST /api/license/webhook` com validação HMAC-SHA256
+   (`x-license-signature` + `x-license-timestamp`), janela de 5 min contra replay.
+3. ✅ **UX de bloqueio na TV (`apps/tv`):** card corporativo de atualização/manutenção do sistema
+   em vez de tela preta. Exibido quando `licenseBlocked:true`.
+4. ✅ **Banner global no painel** (`AppShell.tsx`) quando `status != active/trial`, com link para Configurações.
+
+### Falta (lacunas restantes)
+- Compose ainda não declara `LICENSE_WEBHOOK_SECRET` / `LICENSE_SIGNING_SECRET` como obrigatórias.
 
 ## 7. Segurança
 

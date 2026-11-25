@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { logout } from '@/lib/api';
+import { api, logout } from '@/lib/api';
+import type { LicenseInfo } from '@arenasport/shared';
 import { IconMenu, IconSidebarToggle, NavIcon } from '@/components/NavIcon';
 import { TopbarPulse } from '@/components/TopbarPulse';
 import { firstNameFrom } from '@/lib/court-alerts';
@@ -89,6 +90,7 @@ export function AppShell({
   const [me, setMe] = useState<Me | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [license, setLicense] = useState<LicenseInfo | null>(null);
 
   useEffect(() => {
     try {
@@ -115,6 +117,13 @@ export function AppShell({
       .then(setMe)
       .catch(() => setMe(null));
   }, []);
+
+  useEffect(() => {
+    if (PRODUCT_MODE !== 'signage') return;
+    api<LicenseInfo>('/license')
+      .then(setLicense)
+      .catch(() => setLicense(null));
+  }, [pathname]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -312,7 +321,16 @@ export function AppShell({
             userRoleLabel={admin ? 'Administrador' : 'Operador'}
           />
         </header>
-        <main id="conteudo" className="erp-content">{children}</main>
+        <main id="conteudo" className="erp-content">
+          {PRODUCT_MODE === 'signage' && license && license.status !== 'active' && license.status !== 'trial' ? (
+            <p className="license-banner" role="status">
+              Licença {license.status === 'expired' ? 'expirada' : license.status === 'blocked' ? 'bloqueada' : 'inativa'}.
+              As telas ficam em atualização até a regularização.{' '}
+              <Link href="/settings">Abrir Configuração</Link>
+            </p>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

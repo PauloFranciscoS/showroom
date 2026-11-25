@@ -261,14 +261,35 @@ body {
   min-height: 0;
   background: #07140f;
 }
+.lobby-media::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--lobby-blur) center / cover no-repeat;
+  filter: blur(28px);
+  transform: scale(1.08);
+  z-index: 0;
+  pointer-events: none;
+}
 .lobby-media video,
-.lobby-media img,
 .lobby-media iframe {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   border: 0;
+}
+.lobby-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border: 0;
+  position: relative;
+  z-index: 1;
+}
+.lobby-media img.lobby-fit {
+  background: transparent;
 }
 .lobby-audio-hint {
   position: absolute;
@@ -294,6 +315,67 @@ body {
   place-items: center;
   color: var(--muted);
   font-size: 1.4rem;
+}
+.lobby-blocked {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, rgb(21 33 27 / 0.95), rgb(7 20 15 / 0.98));
+  z-index: 10;
+  padding: 24px;
+}
+.blocked-card {
+  max-width: 680px;
+  width: 90%;
+  padding: 42px 48px;
+  background: rgb(19 32 25 / 0.92);
+  border: 1px solid rgb(232 151 47 / 0.35);
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.blocked-badge {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgb(232 151 47 / 0.15);
+  border: 1px solid rgb(232 151 47 / 0.4);
+  color: var(--accent);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.blocked-brand {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  color: #fbf3e6;
+  letter-spacing: -0.02em;
+}
+.blocked-title {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  font-weight: 650;
+  color: var(--accent);
+}
+.blocked-desc {
+  margin: 0;
+  font-size: clamp(1rem, 1.8vw, 1.2rem);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.blocked-footer {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 0.95rem;
+  color: rgb(243 239 230 / 0.6);
 }
 .lobby-message {
   height: 84px;

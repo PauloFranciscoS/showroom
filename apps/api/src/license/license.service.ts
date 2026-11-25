@@ -3,6 +3,8 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -37,6 +39,39 @@ type EstLicenseRow = {
 function signingSecret(): string | null {
   const secret = process.env.LICENSE_SIGNING_SECRET?.trim();
   return secret || null;
+}
+
+function webhookSecret(): string | null {
+  const secret = (process.env.LICENSE_WEBHOOK_SECRET || process.env.LICENSE_SIGNING_SECRET)?.trim();
+  return secret || null;
+}
+
+const WEBHOOK_SKEW_MS = 5 * 60 * 1000;
+const seenWebhookSigs = new Map<string, number>();
+
+export type LicenseWebhookBody = {
+  event: string;
+  licenseKey: string;
+  status: string;
+  plan?: string;
+  maxUnits?: number;
+  maxDevicesPerUnit?: number;
+  expiresAt?: string | null;
+  licensedTo?: string | null;
+};
+
+/** Texto canônico assinado pelos dois lados. A ordem dos campos é o contrato. */
+export function licenseWebhookCanonical(body: LicenseWebhookBody): string {
+  return [
+    body.event,
+    body.licenseKey.trim(),
+    body.status,
+    body.plan ?? '',
+    body.maxUnits ?? '',
+    body.maxDevicesPerUnit ?? '',
+    body.expiresAt ?? '',
+    body.licensedTo ?? '',
+  ].join('\n');
 }
 
 /**
@@ -175,6 +210,79 @@ export class LicenseService {
   async status(establishmentId: string): Promise<LicenseStatus> {
     const est = await this.establishment(establishmentId);
     return this.effectiveStatus(est);
+  }
+
+  /**
+   * Aplica um corte vindo da central. Exige HMAC de timestamp + texto canônico
+   * e recusa carimbo fora de 5 minutos ou assinatura já vista.
+   */
+  async applyWebhook(
+    body: LicenseWebhookBody,
+    timestampHeader: string | undefined,
+    signatureHeader: string | undefined,
+  ): Promise<{ ok: true }> {
+    const secret = webhookSecret();
+    if (!secret) {
+      throw new ServiceUnavailableException('LICENSE_WEBHOOK_SECRET não está configurado.');
+    }
+    const timestamp = Number(timestampHeader);
+    if (!Number.isFinite(timestamp) || Math.abs(Date.now() - timestamp) > WEBHOOK_SKEW_MS) {
+      throw new UnauthorizedException('Carimbo do webhook fora da janela.');
+    }
+    const signature = (signatureHeader || '').trim();
+    const expected = createHmac('sha256', secret)
+      .update(`${timestamp}\n${licenseWebhookCanonical(body)}`)
+      .digest('hex');
+    const a = Buffer.from(signature);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      throw new UnauthorizedException('Assinatura do webhook não confere.');
+    }
+    const now = Date.now();
+    for (const [sig, exp] of seenWebhookSigs) {
+      if (exp < now) seenWebhookSigs.delete(sig);
+    }
+    if (seenWebhookSigs.has(signature)) {
+      throw new UnauthorizedException('Webhook repetido.');
+    }
+    seenWebhookSigs.set(signature, now + WEBHOOK_SKEW_MS);
+
+    const remote = body.status === 'revoked' ? 'blocked' : body.status;
+    const allowed = new Set(['active', 'trial', 'blocked', 'expired', 'invalid']);
+    if (!allowed.has(remote)) {
+      throw new BadRequestException('Status de licença desconhecido.');
+    }
+    const licenseKey = body.licenseKey.trim();
+    const est = await this.prisma.establishment.findFirst({
+      where: { licenseKey },
+      select: { id: true },
+    });
+    if (!est) throw new NotFoundException('Licença não ativada neste deploy.');
+
+    const expiresAt =
+      typeof body.expiresAt === 'string' && !Number.isNaN(Date.parse(body.expiresAt))
+        ? new Date(body.expiresAt)
+        : body.expiresAt === null
+          ? null
+          : undefined;
+
+    await this.prisma.establishment.update({
+      where: { id: est.id },
+      data: {
+        licenseStatus: remote,
+        licenseValidatedAt: new Date(),
+        ...(body.plan ? { licensePlan: body.plan } : {}),
+        ...(Number.isInteger(body.maxUnits) && (body.maxUnits as number) > 0
+          ? { maxUnits: body.maxUnits }
+          : {}),
+        ...(Number.isInteger(body.maxDevicesPerUnit) && (body.maxDevicesPerUnit as number) > 0
+          ? { maxDevicesPerUnit: body.maxDevicesPerUnit }
+          : {}),
+        ...(expiresAt !== undefined ? { licenseExpiresAt: expiresAt } : {}),
+        ...(typeof body.licensedTo === 'string' ? { licensedTo: body.licensedTo } : {}),
+      },
+    });
+    return { ok: true };
   }
 
   /** Lança 403 quando a conta não está ativa (inadimplente/expirada/inválida). */
