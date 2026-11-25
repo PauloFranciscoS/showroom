@@ -13,6 +13,7 @@ Sistema de **sinalização digital para lojas** (padarias, farmácias, comércio
 | [Deploy de um cliente](deploy.md) | Passo a passo no Coolify + Cloudflare R2, com as **lições** (https, subdomínio de 1 nível, mapeamento de domínio por serviço). **Comece aqui.** |
 | [Ambiente Showroom](showroom.md) | O ambiente de demonstração (`showroom.pfstech.com.br`) para apresentar a qualquer prospect. |
 | [Arquitetura](architecture.md) | Apps (api/admin/tv/gateway), fluxo e componentes. |
+| [CODEMAPS](CODEMAPS/INDEX.md) | Mapa enxuto do código (API, admin, TV, dados, licença, integrações). Atualizar a cada mudança estrutural. |
 | [Operação](operacao.md) | Backup, saúde, logs, retenção. |
 | [Painel (admin)](admin.md) · [API](api.md) · [Banco](database.md) · [TV](tv-client.md) | Referência de cada parte. |
 

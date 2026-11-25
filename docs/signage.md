@@ -72,9 +72,11 @@ assinada** que carrega plano, limites e validade (`licenseKey`). Estado efetivo 
 - novos cadastros (unidade/dispositivo) → **403** (`assertActive`);
 - a TV fica **sem conteúdo** — `buildState` devolve `licenseBlocked: true` e playlist vazia.
 
-Endpoints: `GET /api/license` (plano, estado, validade e uso), `POST /api/license/activate` (ativar
-chave, owner/admin) e `PATCH /api/license` (owner — ajuste manual de plano/limites/estado, p.ex. simular
-bloqueio). Chaves de teste: `node apps/api/scripts/make-license-key.js` (segredo `LICENSE_SIGNING_SECRET`).
+Endpoints: `GET /api/license` (plano, estado, validade e uso) e `POST /api/license/activate` (ativar
+chave, owner/admin). Não há ajuste manual nem chave de teste no produto: o estado guardado no
+estabelecimento só muda pela chave assinada com `LICENSE_SIGNING_SECRET` do ambiente (ou pela
+sincronização com o painel de licenças). Sem esse segredo, uma chave nova é recusada; a licença já
+gravada continua valendo.
 Gestão central dos clientes/cobrança fica num **serviço paralelo** — ver [licenciamento.md](./licenciamento.md).
 
 ## API (signage)

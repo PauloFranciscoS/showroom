@@ -112,28 +112,32 @@ Autenticação do deploy via `Authorization: Bearer <ApiKey>` (uma por licença/
 - Campos em `Establishment`: `licenseKey`, `licenseStatus`, `licenseExpiresAt`, `licensedTo`,
   `licenseValidatedAt`, além de `licensePlan`, `maxUnits`, `maxDevicesPerUnit`.
 - `LicenseService`: `verifyKey`, `activate`, `getLicense`, `status`, `assertActive`, `assertCanCreateUnit`,
-  `assertCanAttachDevice`, `updateLimits`.
-- Endpoints: `GET /api/license`, `POST /api/license/activate`, `PATCH /api/license` (dono).
+  `assertCanAttachDevice`. Sem override manual (`updateLimits` / `PATCH` removidos).
+- Endpoints: `GET /api/license`, `POST /api/license/activate`.
+- Sem `LICENSE_SIGNING_SECRET` a ativação de chave nova falha. A licença já gravada no estabelecimento permanece.
 - Enforcement: bloqueio ao **criar unidade/dispositivo** (`assertActive`) e no **playback** (`buildState`
   devolve `licenseBlocked:true` e lista vazia quando a conta não está ativa).
-- UI: aba **Licença** nas Configurações (ativar chave, ver estado, override manual para teste/suporte).
+- UI: aba **Licença** nas Configurações (ver estado e ativar chave). Sem painel de simular bloqueio.
 
-### Falta (para fechar a frente 2)
-1. **Job de sincronização de status (poll):** no sistema principal, um worker que a cada X horas chama
-   `GET {painel}/v1/licenses/:key/status` (com `LICENSE_API_URL` + `LICENSE_API_KEY`) e grava
+### Implementado (frente 2) — Nov/2026
+1. ✅ **Job de sincronização de status (poll):** `LicenseSyncService` — roda a cada X horas
+   (`LICENSE_POLL_HOURS`, default 6), consulta `GET {painel}/v1/licenses/:key/status` e grava
    `licenseStatus`/`licenseExpiresAt`. Sem rede ou erro → mantém o último estado (tolerância a falha).
-2. **Endpoint de webhook:** `POST /api/license/webhook` no sistema principal, validando HMAC do painel,
-   para corte imediato.
-3. **UX de bloqueio na TV (`apps/tv`):** ao receber `licenseBlocked:true`, mostrar uma tela neutra
-   («Conteúdo indisponível — contate o suporte») em vez de ficar preto. Hoje a TV só fica sem playlist.
-4. **Banner global no painel** quando `status != active`, com link para regularizar.
+2. ✅ **Endpoint de webhook:** `POST /api/license/webhook` com validação HMAC-SHA256
+   (`x-license-signature` + `x-license-timestamp`), janela de 5 min contra replay.
+3. ✅ **UX de bloqueio na TV (`apps/tv`):** card corporativo de atualização/manutenção do sistema
+   em vez de tela preta. Exibido quando `licenseBlocked:true`.
+4. ✅ **Banner global no painel** (`AppShell.tsx`) quando `status != active/trial`, com link para Configurações.
+
+### Falta (lacunas restantes)
+- Compose ainda não declara `LICENSE_WEBHOOK_SECRET` / `LICENSE_SIGNING_SECRET` como obrigatórias.
 
 ## 7. Segurança
 
 - `LICENSE_SIGNING_SECRET` (ou par de chaves) **só** nas variáveis de ambiente (Coolify), nunca no repo.
 - Webhooks assinados (HMAC) e com `timestamp`/nonce contra replay.
 - `ApiKey` por deploy, com escopo mínimo (status + usage), revogável.
-- O override manual (`PATCH /license`) fica restrito ao `owner` e é auditável.
+- O estado da conta não é editável pelo dono do deploy. Mudanças vêm da chave assinada ou do poll/webhook.
 
 ## 8. Estrutura inicial sugerida do repo paralelo
 

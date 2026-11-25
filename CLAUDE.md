@@ -23,9 +23,15 @@ apps/control    (não usado em signage)
 packages/shared Tipos
 brand/          Identidade Vitrine (logo, favicon, guia)
 docs/           Wiki do projeto (começar por docs/README.md e docs/deploy.md)
+docs/CODEMAPS/  Mapa enxuto do código — atualizar na mesma mudança estrutural
 docker-compose.coolify.josepan.yml   Stack ÚNICO de deploy por cliente (Postgres + api + admin + gateway + tv)
 docker-compose.yml                   Postgres para dev local
 ```
+
+## Navegação rápida (agentes)
+- **Mapa do código**: `docs/CODEMAPS/INDEX.md`
+- **Produto signage**: `docs/signage.md` · **Deploy**: `docs/deploy.md`
+- Menu signage: Dashboard, Agendamento, Unidades, Mídia/Playlists, TVs, Usuários, Configuração
 
 ## Como funciona o modo signage
 - `PRODUCT_MODE=signage` (API + build args do admin/tv). No boot, cria o estabelecimento
@@ -65,4 +71,4 @@ docker-compose.yml                   Postgres para dev local
 - Segredos ficam só nas variáveis do Coolify, nunca no código/repo.
 - Build args (`NEXT_PUBLIC_*`, `VITE_*`, `BRAND_NAME`, `PRODUCT_MODE`) exigem **Rebuild** no Coolify após mudar.
 - `ESTABLISHMENT_SLUG` troca o estabelecimento no bootstrap (cria um novo; o antigo fica órfão).
-- Documentação viva em `docs/`; toda mudança relevante deve atualizar a página correspondente.
+- Documentação viva em `docs/` e `docs/CODEMAPS/`; toda mudança relevante deve atualizar a página correspondente.

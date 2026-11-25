@@ -19,7 +19,11 @@ function arg(name, def) {
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : def;
 }
 
-const secret = (process.env.LICENSE_SIGNING_SECRET || 'dev-license-signing-secret').trim();
+const secret = (process.env.LICENSE_SIGNING_SECRET || '').trim();
+if (!secret) {
+  console.error('Defina LICENSE_SIGNING_SECRET (o mesmo segredo do ambiente). Não há segredo de teste.');
+  process.exit(1);
+}
 const plan = String(arg('plan', 'standard'));
 const maxUnits = parseInt(arg('units', '2'), 10);
 const maxDevicesPerUnit = parseInt(arg('devices', '5'), 10);
@@ -47,6 +51,3 @@ const key = `${payloadB64}.${sig}`;
 
 console.log('Payload:', JSON.stringify(payload));
 console.log('Chave:', key);
-if (secret === 'dev-license-signing-secret') {
-  console.warn('[aviso] A usar o segredo de desenvolvimento. Em produção defina LICENSE_SIGNING_SECRET.');
-}

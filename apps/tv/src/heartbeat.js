@@ -29,7 +29,13 @@ export function startDisplayHeartbeat() {
     })
       .then((r) => {
         if (!r.ok) {
-          void handleSessionLost();
+          // Apenas revoga a sessão se o token foi explicitamente rejeitado pelo servidor (401/404).
+          // Erros 5xx ou oscilação de gateway não despareiam a TV da loja.
+          if (r.status === 401 || r.status === 404) {
+            void handleSessionLost();
+          } else {
+            setConnected(false);
+          }
           return null;
         }
         return r.json();
@@ -52,7 +58,7 @@ export function startHeartbeat() {
     const { socket, deviceToken } = app;
     if (!deviceToken || !socket?.connected) return;
     socket.emit('tv:heartbeat', { deviceToken }, (res) => {
-      if (res?.revoked || res?.ok === false) void handleSessionLost();
+      if (res?.revoked) void handleSessionLost();
     });
     fetch(`${API_URL}/api/tv/heartbeat`, {
       method: 'POST',
@@ -61,7 +67,9 @@ export function startHeartbeat() {
     })
       .then((r) => {
         if (!r.ok) {
-          void handleSessionLost();
+          if (r.status === 401 || r.status === 404) {
+            void handleSessionLost();
+          }
           return null;
         }
         return r.json();

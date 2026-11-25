@@ -46,6 +46,8 @@ export const els = {
   lobbyImage: document.getElementById('lobby-image'),
   lobbyYoutube: document.getElementById('lobby-youtube'),
   lobbyEmpty: document.getElementById('lobby-empty'),
+  lobbyBlocked: document.getElementById('lobby-blocked'),
+  blockedBrand: document.getElementById('blocked-brand'),
   lobbyAudioHint: document.getElementById('lobby-audio-hint'),
   lobbyMessage: document.getElementById('lobby-message'),
   lobbyTickerTrack: document.getElementById('lobby-ticker-track'),

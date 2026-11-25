@@ -1,16 +1,5 @@
-import { Body, Controller, Get, Patch, Post, UseGuards } from '@nestjs/common';
-import {
-  IsIn,
-  IsInt,
-  IsOptional,
-  IsString,
-  Matches,
-  Max,
-  Min,
-  MinLength,
-  ValidateIf,
-} from 'class-validator';
-import type { LicenseStatus } from '@arenasport/shared';
+import { Body, Controller, Get, Headers, Post, UseGuards } from '@nestjs/common';
+import { IsInt, IsOptional, IsString, Min, MinLength, ValidateIf } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -23,38 +12,40 @@ class ActivateLicenseDto {
   key!: string;
 }
 
-const LICENSE_STATUSES: LicenseStatus[] = ['active', 'trial', 'blocked', 'expired', 'invalid'];
+class LicenseWebhookDto {
+  @IsString()
+  @MinLength(1)
+  event!: string;
 
-class UpdateLicenseDto {
+  @IsString()
+  @MinLength(8)
+  licenseKey!: string;
+
+  @IsString()
+  @MinLength(1)
+  status!: string;
+
   @IsOptional()
   @IsString()
-  @MinLength(2)
   plan?: string;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(1000)
   maxUnits?: number;
 
   @IsOptional()
   @IsInt()
   @Min(1)
-  @Max(1000)
   maxDevicesPerUnit?: number;
 
   @IsOptional()
-  @IsIn(LICENSE_STATUSES)
-  status?: LicenseStatus;
-
-  /** ISO 8601, ou null para limpar. */
-  @IsOptional()
-  @ValidateIf((_, v) => v !== null)
-  @Matches(/^\d{4}-\d{2}-\d{2}(T.*)?$/, { message: 'expiresAt deve ser uma data ISO' })
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
   expiresAt?: string | null;
 
   @IsOptional()
-  @ValidateIf((_, v) => v !== null)
+  @ValidateIf((_, value) => value !== null)
   @IsString()
   licensedTo?: string | null;
 }
@@ -62,27 +53,30 @@ class UpdateLicenseDto {
 type ActorUser = { establishmentId: string };
 
 @Controller('license')
-@UseGuards(JwtAuthGuard)
 export class LicenseController {
   constructor(private readonly license: LicenseService) {}
 
+  /** Corte imediato da central. Sem sessão do painel: a autenticação é o HMAC. */
+  @Post('webhook')
+  webhook(
+    @Body() dto: LicenseWebhookDto,
+    @Headers('x-license-timestamp') timestamp?: string,
+    @Headers('x-license-signature') signature?: string,
+  ) {
+    return this.license.applyWebhook(dto, timestamp, signature);
+  }
+
   @Get()
+  @UseGuards(JwtAuthGuard)
   get(@CurrentUser() user: ActorUser) {
     return this.license.getLicense(user.establishmentId);
   }
 
   /** Ativa uma chave de licença (dono/admin). Valida a assinatura e aplica plano/limites/validade. */
   @Post('activate')
-  @UseGuards(RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('owner', 'admin')
   activate(@CurrentUser() user: ActorUser, @Body() dto: ActivateLicenseDto) {
     return this.license.activate(user.establishmentId, dto.key);
-  }
-
-  @Patch()
-  @UseGuards(RolesGuard)
-  @Roles('owner')
-  update(@CurrentUser() user: ActorUser, @Body() dto: UpdateLicenseDto) {
-    return this.license.updateLimits(user.establishmentId, dto);
   }
 }
