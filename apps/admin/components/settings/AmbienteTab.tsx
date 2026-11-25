@@ -6,6 +6,7 @@ import { API_URL, api, authHeaders } from '@/lib/api';
 import { LOGO_UPLOAD_HINT, validateLogoFileBeforeUpload } from '@/lib/logo-upload';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { clearMeCache, fetchMe } from '@/lib/me';
+import { IS_SIGNAGE } from '@/lib/brand';
 import { DAYS, type Est, type Hours, type SettingsEstTabProps } from './types';
 
 /** Principais fusos horários do Brasil (IANA). Rótulos com GMT e estados cobertos. */
@@ -207,47 +208,51 @@ export function AmbienteTab({ est, active, setError, reportError }: SettingsEstT
               placeholder="contato@suaarena.com"
             />
           </label>
-          <label className="row" style={{ gap: 8, alignItems: 'center' }}>
-            <input
-              type="checkbox"
-              checked={autoStartSessions}
-              onChange={(e) => setAutoStartSessions(e.target.checked)}
-            />
-            <span>
-              Iniciar horário automaticamente quando a quadra estiver livre, os controlos A/B
-              desligados e houver reserva na janela (até a antecedência da TV)
-            </span>
-          </label>
-          <div className="grid cols-2" style={{ gap: 12 }}>
-            <label className="stack" style={{ gap: 4 }}>
-              <span className="muted">Tolerância após o horário (min)</span>
-              <input
-                className="input"
-                type="number"
-                min={0}
-                max={30}
-                value={sessionGraceMin}
-                onChange={(e) => setSessionGraceMin(Number(e.target.value))}
-              />
-              <span className="muted" style={{ fontSize: '0.85rem' }}>
-                Até quantos minutos depois do fim o jogo pode continuar; depois disso os controlos são desligados.
-              </span>
-            </label>
-            <label className="stack" style={{ gap: 4 }}>
-              <span className="muted">Antecedência na TV (min)</span>
-              <input
-                className="input"
-                type="number"
-                min={0}
-                max={120}
-                value={preGameLeadMin}
-                onChange={(e) => setPreGameLeadMin(Number(e.target.value))}
-              />
-              <span className="muted" style={{ fontSize: '0.85rem' }}>
-                Quantos minutos antes da reserva a TV deixa o vídeo ecrã inteiro e mostra placar e QR.
-              </span>
-            </label>
-          </div>
+          {!IS_SIGNAGE && (
+            <>
+              <label className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <input
+                  type="checkbox"
+                  checked={autoStartSessions}
+                  onChange={(e) => setAutoStartSessions(e.target.checked)}
+                />
+                <span>
+                  Iniciar horário automaticamente quando a quadra estiver livre, os controlos A/B
+                  desligados e houver reserva na janela (até a antecedência da TV)
+                </span>
+              </label>
+              <div className="grid cols-2" style={{ gap: 12 }}>
+                <label className="stack" style={{ gap: 4 }}>
+                  <span className="muted">Tolerância após o horário (min)</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min={0}
+                    max={30}
+                    value={sessionGraceMin}
+                    onChange={(e) => setSessionGraceMin(Number(e.target.value))}
+                  />
+                  <span className="muted" style={{ fontSize: '0.85rem' }}>
+                    Até quantos minutos depois do fim o jogo pode continuar; depois disso os controlos são desligados.
+                  </span>
+                </label>
+                <label className="stack" style={{ gap: 4 }}>
+                  <span className="muted">Antecedência na TV (min)</span>
+                  <input
+                    className="input"
+                    type="number"
+                    min={0}
+                    max={120}
+                    value={preGameLeadMin}
+                    onChange={(e) => setPreGameLeadMin(Number(e.target.value))}
+                  />
+                  <span className="muted" style={{ fontSize: '0.85rem' }}>
+                    Quantos minutos antes da reserva a TV deixa o vídeo ecrã inteiro e mostra placar e QR.
+                  </span>
+                </label>
+              </div>
+            </>
+          )}
           <h3 style={{ margin: '8px 0 0', fontSize: '1rem' }}>Horário comercial</h3>
           <p className="muted" style={{ margin: 0, fontSize: '0.85rem' }}>
             Lembretes de reserva (24h antes) só são enviados dentro deste horário.
