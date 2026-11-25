@@ -34,8 +34,9 @@ type EstLicenseRow = {
  * Segredo de assinatura das chaves. O serviço paralelo de licenciamento assina com o MESMO
  * segredo; o sistema principal verifica localmente (offline). Em produção vem do ambiente.
  */
-function signingSecret(): string {
-  return process.env.LICENSE_SIGNING_SECRET?.trim() || 'dev-license-signing-secret';
+function signingSecret(): string | null {
+  const secret = process.env.LICENSE_SIGNING_SECRET?.trim();
+  return secret || null;
 }
 
 /**
@@ -43,7 +44,7 @@ function signingSecret(): string {
  *  - limites do plano: nº de Unidades (`maxUnits`) e de Dispositivos por Unidade (`maxDevicesPerUnit`);
  *  - estado da conta: `active` | `trial` | `blocked` (inadimplência) | `expired` | `invalid`.
  * Os valores vivem no próprio `Establishment` (um deploy por cliente) e podem ser definidos por
- * uma chave assinada (ativação) ou manualmente pelo dono (override/teste).
+ * uma chave assinada (ativação) ou pela sincronização com o painel de licenças.
  */
 @Injectable()
 export class LicenseService {
@@ -81,13 +82,17 @@ export class LicenseService {
    * Verificação offline (HMAC com o segredo partilhado). Não consulta a rede.
    */
   verifyKey(key: string): { valid: boolean; reason?: string; claims?: LicenseClaims } {
+    const secret = signingSecret();
+    if (!secret) {
+      return { valid: false, reason: 'LICENSE_SIGNING_SECRET não está configurado neste ambiente.' };
+    }
     const raw = (key || '').trim();
     const parts = raw.split('.');
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
       return { valid: false, reason: 'Formato de chave inválido.' };
     }
     const [payloadB64, sigB64] = parts;
-    const expected = createHmac('sha256', signingSecret()).update(payloadB64).digest('base64url');
+    const expected = createHmac('sha256', secret).update(payloadB64).digest('base64url');
     const a = Buffer.from(sigB64);
     const b = Buffer.from(expected);
     if (a.length !== b.length || !timingSafeEqual(a, b)) {
@@ -224,33 +229,5 @@ export class LicenseService {
         `Limite do plano ${est.licensePlan}: máximo de ${est.maxDevicesPerUnit} dispositivo(s) por unidade.`,
       );
     }
-  }
-
-  /** Ajuste manual (dono): plano, limites, estado e validade. Usado como override/teste. */
-  async updateLimits(
-    establishmentId: string,
-    data: {
-      plan?: string;
-      maxUnits?: number;
-      maxDevicesPerUnit?: number;
-      status?: LicenseStatus;
-      expiresAt?: string | null;
-      licensedTo?: string | null;
-    },
-  ): Promise<LicenseInfo> {
-    await this.establishment(establishmentId);
-    await this.prisma.establishment.update({
-      where: { id: establishmentId },
-      data: {
-        licensePlan: data.plan?.trim() || undefined,
-        maxUnits: data.maxUnits ?? undefined,
-        maxDevicesPerUnit: data.maxDevicesPerUnit ?? undefined,
-        licenseStatus: data.status ?? undefined,
-        licenseExpiresAt:
-          data.expiresAt === undefined ? undefined : data.expiresAt ? new Date(data.expiresAt) : null,
-        licensedTo: data.licensedTo === undefined ? undefined : data.licensedTo,
-      },
-    });
-    return this.getLicense(establishmentId);
   }
 }

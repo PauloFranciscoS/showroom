@@ -45,4 +45,4 @@ GET  /api/license | POST …/activate | PATCH …/license
 
 - Heartbeat sem `@SkipThrottle` + `trust proxy` → IP compartilhado
 - `PATCH /license` acessível ao `owner` do cliente
-- Fallback `LICENSE_SIGNING_SECRET` = `dev-license-signing-secret`
+- Sem `LICENSE_SIGNING_SECRET` a ativação de chave falha (não há segredo de teste)

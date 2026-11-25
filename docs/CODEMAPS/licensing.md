@@ -19,9 +19,14 @@ Código: `apps/api/src/license/*`.
 | `assertCanCreateUnit` / devices | limites de plano |
 | `buildState` | `licenseBlocked:true` + playlist vazia |
 
-## Lacunas (P0)
+## O que ficou de fora (teste)
 
-1. Bootstrap cria admin como **`owner`**; `PATCH /api/license` é `@Roles('owner')` → cliente pode se desbloquear
-2. Sem `LICENSE_SIGNING_SECRET` → fallback `dev-license-signing-secret` no repo; compose **não** exige a var
-3. TV não trata `licenseBlocked` (só fica sem mídia)
-4. Serviço central de cobrança ainda não existe
+- `PATCH /api/license` e o bloco “Ajuste manual (suporte/teste)” da aba Licença foram removidos.
+- Não existe mais o segredo público `dev-license-signing-secret`. Ativar chave exige `LICENSE_SIGNING_SECRET`.
+- A linha já gravada em `Establishment` (plano, status, chave) não é apagada por este código.
+
+## Lacunas
+
+1. Poll/webhook de sincronização com o painel de licenças ainda não está neste repo (ver `docs/licenciamento.md`).
+2. TV não trata `licenseBlocked` (só fica sem mídia).
+3. Compose ainda não declara `LICENSE_SIGNING_SECRET` como obrigatória.

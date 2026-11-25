@@ -4,7 +4,6 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import type { LicenseInfo, LicenseStatus } from '@arenasport/shared';
 import { useSaveFeedback } from '@/components/SaveFeedback';
 import { api } from '@/lib/api';
-import { fetchMe } from '@/lib/me';
 import type { SettingsTabProps } from './types';
 
 const STATUS_META: Record<LicenseStatus, { label: string; cls: string; hint: string }> = {
@@ -33,12 +32,9 @@ export function LicencaTab({ active, setError, reportError }: SettingsTabProps) 
   const [loading, setLoading] = useState(true);
   const [key, setKey] = useState('');
   const [activating, setActivating] = useState(false);
-  const [isOwner, setIsOwner] = useState(false);
-
   const load = useCallback(async () => {
-    const [lic, me] = await Promise.all([api<LicenseInfo>('/license'), fetchMe().catch(() => null)]);
+    const lic = await api<LicenseInfo>('/license');
     setInfo(lic);
-    setIsOwner(me?.role === 'owner');
     setLoading(false);
   }, []);
 
@@ -66,20 +62,6 @@ export function LicencaTab({ active, setError, reportError }: SettingsTabProps) 
       reportError(err, 'Chave inválida');
     } finally {
       setActivating(false);
-    }
-  }
-
-  async function setStatus(status: LicenseStatus) {
-    setError('');
-    try {
-      const lic = await api<LicenseInfo>('/license', {
-        method: 'PATCH',
-        body: JSON.stringify({ status }),
-      });
-      setInfo(lic);
-      feedback.success(`Estado alterado para ${STATUS_META[status].label}`);
-    } catch (err) {
-      reportError(err);
     }
   }
 
@@ -174,30 +156,6 @@ export function LicencaTab({ active, setError, reportError }: SettingsTabProps) 
               </div>
             </form>
 
-            {/* Override manual (dono) — útil para testes/suporte */}
-            {isOwner ? (
-              <details>
-                <summary className="muted" style={{ cursor: 'pointer' }}>
-                  Ajuste manual (suporte/teste)
-                </summary>
-                <div className="stack" style={{ gap: 8, marginTop: 8 }}>
-                  <p className="muted" style={{ margin: 0, fontSize: '0.85rem' }}>
-                    Força o estado da conta sem chave — para simular inadimplência ou reativar.
-                  </p>
-                  <div className="actions" style={{ flexWrap: 'wrap' }}>
-                    <button className="btn secondary btn-sm" type="button" onClick={() => setStatus('active')}>
-                      Marcar Ativa
-                    </button>
-                    <button className="btn secondary btn-sm" type="button" onClick={() => setStatus('blocked')}>
-                      Bloquear (pagamento)
-                    </button>
-                    <button className="btn secondary btn-sm" type="button" onClick={() => setStatus('expired')}>
-                      Marcar Expirada
-                    </button>
-                  </div>
-                </div>
-              </details>
-            ) : null}
           </div>
         )}
       </div>
