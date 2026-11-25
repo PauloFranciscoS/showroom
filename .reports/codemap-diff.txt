@@ -1,0 +1,21 @@
+Codemap scan — 2026-11-24
+
+Status: first generation (docs/CODEMAPS/ did not exist)
+
+Added:
+- docs/CODEMAPS/INDEX.md
+- docs/CODEMAPS/api.md
+- docs/CODEMAPS/admin.md
+- docs/CODEMAPS/tv.md
+- docs/CODEMAPS/data-model.md
+- docs/CODEMAPS/content-resolution.md
+- docs/CODEMAPS/licensing.md
+- docs/CODEMAPS/integrations.md
+- docs/README.md — link to CODERMAPS
+
+Architecture notes from scan (not auto-fixed):
+- docs/architecture.md still describes Arena (2 Coolify resources, tunnel) — stale vs signage compose único
+- docs/signage.md sync semantics differ from code (syncedVersion set before client apply)
+- License P0 gaps documented in CODERMAPS/licensing.md
+
+Next: ui-designer brief → implement UI + keep maps in sync
