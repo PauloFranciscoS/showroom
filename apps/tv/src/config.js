@@ -5,8 +5,10 @@ export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 /** URL do servidor socket.io (por omissão, a mesma da API). */
 export const WS_URL = import.meta.env.VITE_WS_URL || API_URL;
 
-/** Nome da marca exibido na TV (título da aba e tela de pareamento). */
+/** Nome da marca do cliente, exibido na TV (título da aba e tela de pareamento). */
 export const BRAND_NAME = import.meta.env.VITE_BRAND_NAME || 'ArenaSport';
+/** Marca do produto de sinalização. Ver `brand/README.md`. */
+export const PRODUCT_NAME = 'GradeVivo';
 /** Vertical: `signage` ajusta os textos de pareamento (divulgação em vez de quadra). */
 export const PRODUCT_MODE =
   (import.meta.env.VITE_PRODUCT_MODE || 'arena').toLowerCase() === 'signage' ? 'signage' : 'arena';

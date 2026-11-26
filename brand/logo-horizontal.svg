@@ -1,6 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 64" width="232" height="64" role="img" aria-label="Vitrine">
-  <rect x="4" y="8" width="48" height="48" rx="13" fill="#E8972F"/>
-  <polygon points="20,21 20,43 42,32" fill="#FBF3E6"/>
-  <circle cx="44" cy="19" r="4.5" fill="#EF6A4B" stroke="#FBF3E6" stroke-width="1.5"/>
-  <text x="66" y="43" font-family="'Segoe UI', system-ui, Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="0.5" fill="#15211B">vitrine</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" width="360" height="96" role="img" aria-label="GradeVivo — gestão de conteúdo para TVs">
+  <defs>
+    <linearGradient id="gvh-frame" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1B2A4A"/>
+      <stop offset="48%" stop-color="#1B2A4A"/>
+      <stop offset="52%" stop-color="#F7931E"/>
+      <stop offset="100%" stop-color="#F26522"/>
+    </linearGradient>
+    <linearGradient id="gvh-cells" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F7931E"/>
+      <stop offset="100%" stop-color="#F26522"/>
+    </linearGradient>
+    <linearGradient id="gvh-word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F7931E"/>
+      <stop offset="100%" stop-color="#F26522"/>
+    </linearGradient>
+  </defs>
+
+  <!-- símbolo -->
+  <g transform="translate(4 16) scale(1)">
+    <g fill="none" stroke-width="3" stroke-linecap="round">
+      <path d="M24 17 L15 5" stroke="#1B2A4A"/>
+      <path d="M36 17 L45 5" stroke="#F7931E"/>
+    </g>
+    <circle cx="15" cy="5" r="2.6" fill="#1B2A4A"/>
+    <circle cx="45" cy="5" r="2.6" fill="#F7931E"/>
+    <rect x="28" y="48" width="8" height="6" rx="1.6" fill="#1B2A4A"/>
+    <rect x="21" y="53" width="22" height="4.6" rx="2.3" fill="#1B2A4A"/>
+    <rect x="5.5" y="16.5" width="45" height="32" rx="6.5" fill="none" stroke="url(#gvh-frame)" stroke-width="3"/>
+    <rect x="11" y="22" width="9" height="5.5" rx="1.6" fill="#1B2A4A"/>
+    <rect x="11" y="29.5" width="9" height="5.5" rx="1.6" fill="#1B2A4A"/>
+    <rect x="11" y="37" width="9" height="5.5" rx="1.6" fill="#1B2A4A"/>
+    <rect x="22.5" y="22" width="9" height="5.5" rx="1.6" fill="url(#gvh-cells)"/>
+    <rect x="22.5" y="29.5" width="9" height="5.5" rx="1.6" fill="url(#gvh-cells)"/>
+    <rect x="22.5" y="37" width="9" height="5.5" rx="1.6" fill="url(#gvh-cells)"/>
+    <rect x="34" y="22" width="9" height="5.5" rx="1.6" fill="url(#gvh-cells)"/>
+    <rect x="34" y="37" width="9" height="5.5" rx="1.6" fill="url(#gvh-cells)"/>
+    <path d="M34.5 32.3 L54 32.3" stroke="#F26522" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <path d="M53 27.4 L60.5 32.3 L53 37.2 Z" fill="#F26522"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="78" y="56" font-family="Outfit, 'Segoe UI', system-ui, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="-0.4" fill="#1B2A4A">Grade<tspan fill="url(#gvh-word)">Vivo</tspan></text>
+
+  <!-- swoosh sobre o "Vivo" -->
+  <path d="M233 20 Q268 8 320 17" stroke="url(#gvh-word)" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+  <!-- tagline -->
+  <text x="80" y="78" font-family="Outfit, 'Segoe UI', system-ui, Arial, sans-serif" font-size="11.5" font-weight="600" letter-spacing="2.6" fill="#1B2A4A">GESTÃO DE CONTEÚDO PARA TVs</text>
 </svg>

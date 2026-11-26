@@ -1,5 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Vitrine">
-  <rect x="0" y="0" width="64" height="64" rx="16" fill="#E8972F"/>
-  <polygon points="25,20 25,44 47,32" fill="#FBF3E6"/>
-  <circle cx="47" cy="17" r="5.5" fill="#EF6A4B" stroke="#FBF3E6" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="GradeVivo">
+  <defs>
+    <linearGradient id="gv-fav-cells" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F7931E"/>
+      <stop offset="100%" stop-color="#F26522"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="64" height="64" rx="16" fill="#1B2A4A"/>
+
+  <!-- antenas -->
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M26 19 L19 10" stroke="#FFFFFF"/>
+    <path d="M38 19 L45 10" stroke="#F7931E"/>
+  </g>
+
+  <!-- aparelho + grade -->
+  <rect x="10.5" y="19.5" width="43" height="27" rx="6" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+  <rect x="16" y="25" width="8" height="5" rx="1.5" fill="#FFFFFF"/>
+  <rect x="16" y="33" width="8" height="5" rx="1.5" fill="#FFFFFF"/>
+  <rect x="26.5" y="25" width="8" height="5" rx="1.5" fill="url(#gv-fav-cells)"/>
+  <rect x="26.5" y="33" width="8" height="5" rx="1.5" fill="url(#gv-fav-cells)"/>
+  <rect x="37" y="25" width="8" height="5" rx="1.5" fill="url(#gv-fav-cells)"/>
+  <rect x="37" y="33" width="8" height="5" rx="1.5" fill="url(#gv-fav-cells)"/>
+
+  <!-- pé -->
+  <rect x="24" y="48" width="16" height="4" rx="2" fill="#F7931E"/>
 </svg>

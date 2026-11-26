@@ -8,6 +8,7 @@ type IconKey =
   | 'courts'
   | 'game-types'
   | 'media'
+  | 'playlists'
   | 'displays'
   | 'users'
   | 'settings';
@@ -54,6 +55,12 @@ const paths: Record<IconKey, ReactNode> = {
       <path d="M17 10l4-2v8l-4-2" />
     </>
   ),
+  playlists: (
+    <>
+      <path d="M4 7h10M4 12h10M4 17h6" />
+      <path d="M17 11l4 2.5-4 2.5z" />
+    </>
+  ),
   displays: (
     <>
       <rect x="3" y="5" width="18" height="12" rx="2" />
@@ -83,6 +90,7 @@ const hrefToIcon: Record<string, IconKey> = {
   '/cadastros/courts': 'courts',
   '/cadastros/game-types': 'game-types',
   '/cadastros/media': 'media',
+  '/cadastros/playlists': 'playlists',
   '/cadastros/displays': 'displays',
   '/users': 'users',
   '/settings': 'settings',

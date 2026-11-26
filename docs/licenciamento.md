@@ -1,6 +1,6 @@
 # Licenciamento (PRD do serviço paralelo + integração)
 
-Controle de licenças e **bloqueio por inadimplência** do produto de sinalização (Vitrine).
+Controle de licenças e **bloqueio por inadimplência** do produto de sinalização (GradeVivo).
 Dividido em duas frentes, como pedido:
 
 1. **Sistema principal** (este repo) — o cliente insere/ativa a **chave de licença** nas

@@ -1,8 +1,8 @@
-# Wiki — Sinalização
+# Wiki — Sinalização (produto: GradeVivo)
 
 Sistema de **sinalização digital para lojas** (padarias, farmácias, comércio): TVs de divulgação exibindo promoções, cardápio e avisos, geridas por um painel simples. Mídia no **Cloudflare R2**, numa pasta por cliente. Modelo: **um repositório, um deploy por cliente** no Coolify.
 
-> Base técnica: motor do ArenaSport em `PRODUCT_MODE=signage` (esconde quadras/placar/agenda). Sobra o essencial: **Dashboard, Agendamento, Unidades, Mídia/Playlists, TVs de divulgação, Usuários, Configuração**.
+> Base técnica: motor do ArenaSport em `PRODUCT_MODE=signage` (esconde quadras/placar/agenda). A marca do produto é **GradeVivo**. Menu: **Dashboard, Mídias, Playlists, Telas, Agendamentos**, Cadastros (Unidades, Usuários) e Configuração.
 
 ## Índice
 

@@ -1,6 +1,6 @@
 /** Modo divulgação (lobby): playlist de mídia, mensagem rotativa e áudio. */
 import { els, showLobby } from './dom.js';
-import { BRAND_NAME } from './config.js';
+import { BRAND_NAME, PRODUCT_NAME } from './config.js';
 import {
   assignFrame,
   hideLobbyAudioHint,
@@ -55,7 +55,7 @@ function hideLobbyMedia() {
 /** @param {import('./state.js').MediaItem} [item] */
 function showLobbyItem(item) {
   if (lobbyLicenseBlocked) {
-    if (els.blockedBrand) els.blockedBrand.textContent = BRAND_NAME || 'Vitrina';
+    if (els.blockedBrand) els.blockedBrand.textContent = BRAND_NAME || PRODUCT_NAME;
     els.lobbyBlocked?.classList.remove('hidden');
     els.lobbyEmpty?.classList.add('hidden');
     hideLobbyMedia();

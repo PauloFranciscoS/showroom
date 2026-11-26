@@ -9,6 +9,28 @@ import { startVisibleInterval } from '@/lib/poll';
 import type { DeviceStatusSummary, DeviceSyncStatus, LicenseInfo } from '@arenasport/shared';
 
 type UnitRow = { id: string; name: string; deviceCount?: number };
+type MediaRow = { id: string; filename: string; mimeType: string; createdAt?: string };
+type PlaylistRow = { id: string; name: string; items?: unknown; isDefault?: boolean };
+
+/** Rótulo curto do tipo de mídia, a partir do mime. */
+function mediaKind(mimeType: string) {
+  if (mimeType.startsWith('video/')) return 'Vídeo';
+  if (mimeType.startsWith('image/')) return 'Imagem';
+  if (mimeType.startsWith('audio/')) return 'Áudio';
+  return 'Arquivo';
+}
+
+/** Data curta de envio. O schema não guarda tamanho do arquivo. */
+function formatDay(value?: string) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+}
+
+function countItems(raw: unknown) {
+  return Array.isArray(raw) ? raw.length : 0;
+}
 
 function statusBadgeClass(status: DeviceSyncStatus) {
   if (status === 'active') return 'badge active';
@@ -40,20 +62,26 @@ export function SignageDashboard() {
   const [me, setMe] = useState<Me | null>(null);
   const [summary, setSummary] = useState<DeviceStatusSummary>(EMPTY);
   const [units, setUnits] = useState<UnitRow[]>([]);
+  const [media, setMedia] = useState<MediaRow[]>([]);
+  const [playlists, setPlaylists] = useState<PlaylistRow[]>([]);
   const [license, setLicense] = useState<LicenseInfo | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [lastSync, setLastSync] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
-    const [status, unitList, lic, profile] = await Promise.all([
+    const [status, unitList, mediaList, playlistList, lic, profile] = await Promise.all([
       api<DeviceStatusSummary>('/displays/status'),
       api<UnitRow[]>('/units'),
+      api<MediaRow[]>('/media'),
+      api<PlaylistRow[]>('/playlists'),
       api<LicenseInfo>('/license'),
       fetchMe(),
     ]);
     setSummary(status);
     setUnits(unitList);
+    setMedia(mediaList);
+    setPlaylists(playlistList);
     setLicense(lic);
     setMe(profile);
     setLastSync(new Date());
@@ -81,24 +109,29 @@ export function SignageDashboard() {
       userName={me?.name}
       subtitle="Status das TVs"
     >
+      {/* Indicadores na ordem do protótipo do produto. */}
       <div className="kpi-grid kpi-grid-5">
-        <div className="kpi">
-          <p className="kpi-label">TVs</p>
-          <p className="kpi-value mono">{loading ? '—' : summary.total}</p>
+        <Link className="kpi brand" href="/cadastros/media">
+          <p className="kpi-label">Total de Mídias</p>
+          <p className="kpi-value mono">{loading ? '—' : media.length}</p>
+        </Link>
+        <Link className="kpi brand" href="/cadastros/playlists">
+          <p className="kpi-label">Playlists Ativas</p>
+          <p className="kpi-value mono">{loading ? '—' : playlists.length}</p>
+        </Link>
+        <Link className="kpi brand ok" href="/cadastros/displays">
+          <p className="kpi-label">Telas Online</p>
+          <p className="kpi-value mono">
+            {loading ? '—' : `${summary.active}/${summary.total}`}
+          </p>
+        </Link>
+        <div className={`kpi brand ${summary.offline + summary.desynced > 0 ? 'danger' : ''}`}>
+          <p className="kpi-label">Telas com Alerta</p>
+          <p className="kpi-value mono">
+            {loading ? '—' : summary.offline + summary.desynced}
+          </p>
         </div>
-        <div className="kpi ok">
-          <p className="kpi-label">TVs Ativas</p>
-          <p className="kpi-value mono">{loading ? '—' : summary.active}</p>
-        </div>
-        <div className={`kpi ${summary.offline > 0 ? 'danger' : ''}`}>
-          <p className="kpi-label">TVs Offline</p>
-          <p className="kpi-value mono">{loading ? '—' : summary.offline}</p>
-        </div>
-        <div className={`kpi ${summary.desynced > 0 ? 'danger' : ''}`}>
-          <p className="kpi-label">TVs Desincronizadas</p>
-          <p className="kpi-value mono">{loading ? '—' : summary.desynced}</p>
-        </div>
-        <div className="kpi">
+        <div className="kpi brand">
           <p className="kpi-label">Unidades</p>
           <p className="kpi-value mono">
             {loading || !license ? '—' : `${license.usage.units}/${license.maxUnits}`}
@@ -110,14 +143,17 @@ export function SignageDashboard() {
 
       <div className="toolbar">
         <div className="toolbar-left">
-          <Link className="btn secondary btn-sm" href="/cadastros/units">
-            Unidades
+          <Link className="btn btn-sm" href="/cadastros/media">
+            Nova mídia
+          </Link>
+          <Link className="btn secondary btn-sm" href="/cadastros/playlists">
+            Playlists
           </Link>
           <Link className="btn secondary btn-sm" href="/cadastros/displays">
-            TVs de divulgação
+            Telas
           </Link>
           <Link className="btn secondary btn-sm" href="/agendamento">
-            Agendamento
+            Agendamentos
           </Link>
         </div>
         <div className="toolbar-right">
@@ -143,7 +179,7 @@ export function SignageDashboard() {
       <div className="split-erp">
         <section className="panel">
           <div className="panel-head">
-            <h2>TVs ({summary.devices.length})</h2>
+            <h2>Status das Telas ({summary.devices.length})</h2>
           </div>
           <div className="panel-body">
             {loading ? (
@@ -153,14 +189,14 @@ export function SignageDashboard() {
               </div>
             ) : summary.devices.length === 0 ? (
               <p className="muted" style={{ padding: 14 }}>
-                Nenhuma TV cadastrada. Cadastre em Cadastros → TVs de divulgação.
+                Nenhuma tela cadastrada. Cadastre em <Link href="/cadastros/displays">Telas</Link>.
               </p>
             ) : (
               <div className="table-wrap">
                 <table className="erp-table">
                   <thead>
                     <tr>
-                      <th>TV</th>
+                      <th>Tela</th>
                       <th>Unidade</th>
                       <th>Status</th>
                       <th>Vínculo</th>
@@ -175,7 +211,7 @@ export function SignageDashboard() {
                         <td>
                           <span className={statusBadgeClass(d.status)}>{statusLabel(d.status)}</span>
                         </td>
-                        <td className="mono">{d.paired ? 'Vinculada' : 'Sem TV'}</td>
+                        <td className="mono">{d.paired ? 'Vinculada' : 'Sem vínculo'}</td>
                         <td className="mono">{formatLastSeen(d.lastSeenAt)}</td>
                       </tr>
                     ))}
@@ -189,13 +225,93 @@ export function SignageDashboard() {
         <aside className="stack" style={{ gap: 12 }}>
           <section className="panel">
             <div className="panel-head">
+              <h2>Gerenciamento de Mídias</h2>
+              <Link className="btn secondary btn-sm" href="/cadastros/media">
+                Abrir
+              </Link>
+            </div>
+            <div className="panel-body">
+              {loading ? (
+                <div style={{ padding: 14, display: 'grid', gap: 10 }}>
+                  <div className="skeleton" />
+                  <div className="skeleton" style={{ width: '60%' }} />
+                </div>
+              ) : media.length === 0 ? (
+                <p className="muted" style={{ padding: 14 }}>
+                  Nenhuma mídia. Envie arquivos em <Link href="/cadastros/media">Mídias</Link>.
+                </p>
+              ) : (
+                <table className="erp-table">
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Tipo</th>
+                      <th style={{ textAlign: 'right' }}>Enviada</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {media.slice(0, 5).map((m) => (
+                      <tr key={m.id}>
+                        <td style={{ fontWeight: 650 }}>{m.filename}</td>
+                        <td>{mediaKind(m.mimeType)}</td>
+                        <td className="mono" style={{ textAlign: 'right' }}>
+                          {formatDay(m.createdAt)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h2>Playlists Recentes</h2>
+              <Link className="btn secondary btn-sm" href="/cadastros/playlists">
+                Abrir
+              </Link>
+            </div>
+            <div className="panel-body">
+              {playlists.length === 0 ? (
+                <p className="muted" style={{ padding: 14 }}>
+                  Nenhuma playlist. Crie em <Link href="/cadastros/playlists">Playlists</Link>.
+                </p>
+              ) : (
+                <table className="erp-table">
+                  <thead>
+                    <tr>
+                      <th>Playlist</th>
+                      <th style={{ textAlign: 'right' }}>Itens</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {playlists.slice(0, 5).map((p) => (
+                      <tr key={p.id}>
+                        <td style={{ fontWeight: 650 }}>
+                          {p.name}
+                          {p.isDefault ? <span className="badge active">Padrão</span> : null}
+                        </td>
+                        <td className="mono" style={{ textAlign: 'right' }}>
+                          {countItems(p.items)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
               <h2>Unidades</h2>
               <span className="muted mono">{units.length}</span>
             </div>
             <div className="panel-body">
               {units.length === 0 ? (
                 <p className="muted" style={{ padding: 14 }}>
-                  Nenhuma unidade. Cadastre em Cadastros → Unidades.
+                  Nenhuma unidade. Cadastre em <Link href="/cadastros/units">Unidades</Link>.
                 </p>
               ) : (
                 <table className="erp-table">

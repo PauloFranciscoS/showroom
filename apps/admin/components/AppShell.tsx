@@ -10,23 +10,30 @@ import { TopbarPulse } from '@/components/TopbarPulse';
 import { firstNameFrom } from '@/lib/court-alerts';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { clearMeCache, fetchMe, type Me } from '@/lib/me';
-import { BRAND_NAME, HOME_PATH, PRODUCT_MODE } from '@/lib/brand';
+import { BRAND_NAME, HOME_PATH, IS_SIGNAGE, PRODUCT_MODE, PRODUCT_NAME } from '@/lib/brand';
+import { BrandMark, BrandWordmark } from '@/components/BrandMark';
 
 const SIDEBAR_KEY = 'arenasport_sidebar_collapsed';
 
 // `modes` restringe o item a certas verticais; ausente = aparece em todas.
+//
+// Em signage a ordem segue o protótipo do produto (Dashboard, Mídias, Playlists,
+// Telas, Agendamentos) num único bloco; Unidades e Usuários continuam em Cadastros.
 const NAV = [
   { href: '/dashboard', label: 'Operação', group: 'principal', modes: ['arena'] },
   { href: '/dashboard', label: 'Dashboard', group: 'principal', modes: ['signage'] },
+  { href: '/cadastros/media', label: 'Mídias', group: 'principal', modes: ['signage'] },
+  { href: '/cadastros/playlists', label: 'Playlists', group: 'principal', modes: ['signage'] },
+  { href: '/cadastros/displays', label: 'Telas', group: 'principal', modes: ['signage'] },
+  { href: '/agendamento', label: 'Agendamentos', group: 'principal', modes: ['signage'] },
   { href: '/agenda', label: 'Agenda', group: 'principal', modes: ['arena'] },
-  { href: '/agendamento', label: 'Agendamento', group: 'principal', modes: ['signage'] },
   { href: '/avaliacoes', label: 'Avaliações', group: 'principal', modes: ['arena'] },
   { href: '/cadastros', label: 'Visão geral', group: 'cadastros', modes: ['arena'] },
   { href: '/cadastros/courts', label: 'Quadras', group: 'cadastros', modes: ['arena'] },
   { href: '/cadastros/units', label: 'Unidades', group: 'cadastros', modes: ['signage'] },
   { href: '/cadastros/game-types', label: 'Modalidades', group: 'cadastros', modes: ['arena'] },
-  { href: '/cadastros/media', label: 'Mídia', group: 'cadastros' },
-  { href: '/cadastros/displays', label: 'TVs divulgação', group: 'cadastros' },
+  { href: '/cadastros/media', label: 'Mídia', group: 'cadastros', modes: ['arena'] },
+  { href: '/cadastros/displays', label: 'TVs divulgação', group: 'cadastros', modes: ['arena'] },
   {
     href: '/users',
     label: 'Usuários',
@@ -55,18 +62,23 @@ function isAdminRole(role?: Me['role']) {
 }
 
 function crumbFor(pathname: string) {
+  // A trilha usa a marca do cliente quando houver; o produto assina à parte.
   const b = BRAND_NAME;
   if (pathname.startsWith('/dashboard'))
     return PRODUCT_MODE === 'signage' ? `${b} / Dashboard` : `${b} / Operação`;
-  if (pathname.startsWith('/agendamento')) return `${b} / Agendamento`;
+  if (pathname.startsWith('/agendamento'))
+    return PRODUCT_MODE === 'signage' ? `${b} / Agendamentos` : `${b} / Agendamento`;
   if (pathname.startsWith('/cadastros/units')) return `${b} / Cadastros / Unidades`;
   if (pathname.startsWith('/courts/')) return `${b} / Operação / Quadra`;
   if (pathname.startsWith('/agenda')) return `${b} / Agenda`;
   if (pathname.startsWith('/cadastros/courts')) return `${b} / Cadastros / Quadras`;
   if (pathname.startsWith('/cadastros/game-types')) return `${b} / Cadastros / Modalidades`;
-  if (pathname.startsWith('/cadastros/media') || pathname.startsWith('/cadastros/playlists'))
-    return `${b} / Cadastros / Mídia`;
-  if (pathname.startsWith('/cadastros/displays')) return `${b} / Cadastros / TVs divulgação`;
+  if (pathname.startsWith('/cadastros/playlists'))
+    return PRODUCT_MODE === 'signage' ? `${b} / Playlists` : `${b} / Cadastros / Mídia`;
+  if (pathname.startsWith('/cadastros/media'))
+    return PRODUCT_MODE === 'signage' ? `${b} / Mídias` : `${b} / Cadastros / Mídia`;
+  if (pathname.startsWith('/cadastros/displays'))
+    return PRODUCT_MODE === 'signage' ? `${b} / Telas` : `${b} / Cadastros / TVs divulgação`;
   if (pathname.startsWith('/cadastros')) return `${b} / Cadastros`;
   if (pathname.startsWith('/avaliacoes')) return `${b} / Avaliações`;
   if (pathname.startsWith('/settings')) return `${b} / Configuração`;
@@ -143,6 +155,8 @@ export function AppShell({
   const displayUser = userName || me?.name || 'Operador';
   const admin = isAdminRole(role);
   const logoUrl = resolveMediaUrl(me?.establishment.logoUrl);
+  // Em signage a sidebar assina o produto; em arena segue a marca da instância.
+  const brandLabel = IS_SIGNAGE ? PRODUCT_NAME : BRAND_NAME;
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
@@ -176,13 +190,19 @@ export function AppShell({
       <div className="erp-brand">
         <div className="erp-brand-row">
           {logoUrl ? (
-            <Link href={HOME_PATH} aria-label={`${BRAND_NAME} — ir para o Dashboard`}>
+            <Link href={HOME_PATH} aria-label={`${brandLabel} — ir para o Dashboard`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img className="erp-brand-logo" src={logoUrl} alt="" />
             </Link>
+          ) : IS_SIGNAGE ? (
+            <Link href={HOME_PATH} aria-label="GradeVivo — ir para o Dashboard">
+              <BrandMark tone="inverse" />
+            </Link>
           ) : null}
           <div style={{ minWidth: 0 }}>
-            <Link href={HOME_PATH}>{BRAND_NAME}</Link>
+            <Link href={HOME_PATH}>
+              {IS_SIGNAGE && !logoUrl ? <BrandWordmark /> : brandLabel}
+            </Link>
             <span className="erp-brand-sub" style={{ display: 'block' }}>
               {displayEst}
             </span>
@@ -229,6 +249,11 @@ export function AppShell({
       </nav>
 
       <div className="erp-sidebar-foot">
+        {IS_SIGNAGE && admin ? (
+          <Link className="btn secondary btn-sm erp-license-btn" href="/settings#licenca">
+            Licenciamento
+          </Link>
+        ) : null}
         <div className="erp-user">
           <strong>{firstNameFrom(displayUser) || displayUser}</strong>
           <span className="muted">{admin ? 'Administrador' : 'Operador'}</span>
@@ -244,6 +269,15 @@ export function AppShell({
         >
           Sair
         </button>
+        {/* Quando o cabeçalho é do cliente, o produto assina aqui. */}
+        {IS_SIGNAGE && logoUrl ? (
+          <div className="erp-product-sign">
+            <BrandMark tone="inverse" />
+            <span>
+              por <strong>{PRODUCT_NAME}</strong>
+            </span>
+          </div>
+        ) : null}
       </div>
     </>
   );
@@ -305,7 +339,7 @@ export function AppShell({
             </div>
             <div className="erp-topbar-brand">
               {logoUrl ? (
-                <Link href={HOME_PATH} aria-label={`${BRAND_NAME} — ir para o Dashboard`}>
+                <Link href={HOME_PATH} aria-label={`${brandLabel} — ir para o Dashboard`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img className="erp-topbar-logo" src={logoUrl} alt="" />
                 </Link>
@@ -330,6 +364,20 @@ export function AppShell({
             </p>
           ) : null}
           {children}
+          {IS_SIGNAGE ? (
+            <footer className="erp-footer">
+              <div className="erp-footer-brand">
+                <BrandMark />
+                <span>
+                  {PRODUCT_NAME} © {new Date().getFullYear()}
+                </span>
+              </div>
+              <div className="erp-footer-links">
+                <Link href="/settings#licenca">Licenciamento</Link>
+                <Link href="/settings">Configuração</Link>
+              </div>
+            </footer>
+          ) : null}
         </main>
       </div>
     </div>

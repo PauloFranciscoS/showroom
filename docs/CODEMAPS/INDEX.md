@@ -1,6 +1,6 @@
 <!-- Generated: 2026-11-24 | Source: code + docs scan | Token estimate: ~700 -->
 
-# CODERMAPS — Vitrine (signage)
+# CODERMAPS — GradeVivo (signage)
 
 Mapas enxutos para navegação de código. **Código manda**; estes arquivos são índices.
 

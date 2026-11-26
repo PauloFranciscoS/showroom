@@ -1,4 +1,4 @@
-# Projeto Sinalização (produto: Vitrine)
+# Projeto Sinalização (produto: GradeVivo)
 
 Contexto para novas conversas. Produto de **sinalização digital para lojas**
 (padarias, farmácias, comércio): TVs de divulgação que exibem promoções/avisos,
@@ -21,7 +21,7 @@ apps/admin      Painel Next.js. Marca/menu por lib/brand.ts (NEXT_PUBLIC_BRAND_N
 apps/tv         Cliente TV (?mode=display = vitrine em tela cheia). Marca via VITE_BRAND_NAME
 apps/control    (não usado em signage)
 packages/shared Tipos
-brand/          Identidade Vitrine (logo, favicon, guia)
+brand/          Identidade GradeVivo (logo, favicon, guia)
 docs/           Wiki do projeto (começar por docs/README.md e docs/deploy.md)
 docs/CODEMAPS/  Mapa enxuto do código — atualizar na mesma mudança estrutural
 docker-compose.coolify.josepan.yml   Stack ÚNICO de deploy por cliente (Postgres + api + admin + gateway + tv)
@@ -31,13 +31,17 @@ docker-compose.yml                   Postgres para dev local
 ## Navegação rápida (agentes)
 - **Mapa do código**: `docs/CODEMAPS/INDEX.md`
 - **Produto signage**: `docs/signage.md` · **Deploy**: `docs/deploy.md`
-- Menu signage: Dashboard, Agendamento, Unidades, Mídia/Playlists, TVs, Usuários, Configuração
+- Menu signage: Dashboard, Mídias, Playlists, Telas, Agendamentos · Cadastros (Unidades,
+  Usuários) · Configuração · botão Licenciamento no pé da sidebar
 
 ## Como funciona o modo signage
 - `PRODUCT_MODE=signage` (API + build args do admin/tv). No boot, cria o estabelecimento
   **sem quadras**, já com a playlist **Vitrine** (padrão) e a **TV da Loja**.
-- `BRAND_NAME` define a marca exibida (painel, login, TV). É **por instância** — a marca
-  do **produto** é "Vitrine"; a marca de cada **cliente/loja** vem do `BRAND_NAME`.
+- Duas marcas convivem: **GradeVivo** é a marca do **produto** (fixa no código —
+  `PRODUCT_NAME` em `apps/admin/lib/brand.ts`, assina a sidebar, o login e o rodapé);
+  `BRAND_NAME` é a marca do **cliente/loja**, por instância (título da aba, login,
+  nome do estabelecimento). Se o cliente sobe logo próprio, ele assume o cabeçalho e
+  o GradeVivo passa a assinar só o pé.
 - Mídia: `MEDIA_PROVIDER=cloudflare` + pasta `MEDIA_FOLDER=<cliente>`. A config de R2 fica
   na `Establishment.mediaConfig` (configurável no painel → Configuração → Mídia). A TV carrega
   a mídia via **`/api/media/playback/:id`** (proxy server-side), então **não precisa de URL

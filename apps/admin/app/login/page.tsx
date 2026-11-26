@@ -3,7 +3,8 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import { BRAND_NAME, HOME_PATH, IS_SIGNAGE } from '@/lib/brand';
+import { BRAND_NAME, HOME_PATH, IS_SIGNAGE, PRODUCT_NAME, PRODUCT_TAGLINE } from '@/lib/brand';
+import { BrandMark } from '@/components/BrandMark';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -71,6 +72,15 @@ export default function LoginPage() {
             {loading ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
+        {/* O login é do cliente; o produto assina discretamente no pé. */}
+        {IS_SIGNAGE ? (
+          <div className="login-product">
+            <BrandMark />
+            <span>
+              <strong>{PRODUCT_NAME}</strong> · {PRODUCT_TAGLINE}
+            </span>
+          </div>
+        ) : null}
       </div>
     </div>
   );
