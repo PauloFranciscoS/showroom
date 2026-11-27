@@ -258,7 +258,8 @@ export function WhatsappTab({ est, active, setError, reportError }: SettingsEstT
                       maxHeight: 200,
                       overflow: 'auto',
                       padding: 8,
-                      background: '#f2f2f2',
+                      background: 'var(--surface-2)',
+                      color: 'var(--ink)',
                       borderRadius: 6,
                     }}
                   >
