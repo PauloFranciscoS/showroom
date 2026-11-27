@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Outfit } from 'next/font/google';
+import { Outfit, Space_Grotesk } from 'next/font/google';
 import { SaveFeedbackProvider } from '@/components/SaveFeedback';
 import { BRAND_NAME, IS_SIGNAGE, PRODUCT_NAME, PRODUCT_TAGLINE } from '@/lib/brand';
 import './globals.css';
@@ -8,6 +8,13 @@ const outfit = Outfit({
   subsets: ['latin'],
   variable: '--font-outfit',
   display: 'swap',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-display-face',
+  display: 'swap',
+  weight: ['500', '600', '700'],
 });
 
 export const metadata: Metadata = {
@@ -42,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      <body className={outfit.variable}>
+      <body className={`${outfit.variable} ${spaceGrotesk.variable}`}>
         <SaveFeedbackProvider>{children}</SaveFeedbackProvider>
       </body>
     </html>
