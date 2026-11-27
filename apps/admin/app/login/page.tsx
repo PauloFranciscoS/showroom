@@ -49,10 +49,11 @@ export default function LoginPage() {
     }
   }
 
-  // A loja só é anunciada quando tem nome próprio, diferente da marca do produto.
-  const establishmentName =
-    publicInfo?.name && publicInfo.name !== PRODUCT_NAME ? publicInfo.name : null;
-  const establishmentLogo = resolveMediaUrl(publicInfo?.logoUrl);
+  // Em ambiente de demonstração, não exibimos o nome do estabelecimento.
+  // Apenas clientes reais com identidade própria devem ter nome destacado.
+  const isGenericDemo = !publicInfo?.name || publicInfo.name === PRODUCT_NAME || publicInfo.name === 'Showroom';
+  const establishmentName = isGenericDemo ? null : publicInfo?.name;
+  const establishmentLogo = isGenericDemo ? null : resolveMediaUrl(publicInfo?.logoUrl);
 
   return (
     <div className="login-shell">
