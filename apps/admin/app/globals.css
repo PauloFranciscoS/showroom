@@ -31,16 +31,16 @@
   --transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Tema escuro */
+/* Tema escuro - contraste WCAG AAA */
 [data-theme="dark"] {
   --bg: #0F1419;
-  --panel: #1A1F28;
-  --ink: #E8ECF1;
-  --muted: #9BA3B0;
-  --line: #2A3340;
+  --panel: #1C2128;
+  --ink: #F0F3F6;
+  --muted: #B4BAC1;
+  --line: #313943;
   --accent: #F7931E;
-  --accent-soft: #2A2415;
-  --accent-glow: rgb(247 147 30 / 0.25);
+  --accent-soft: #342A1A;
+  --accent-glow: rgb(247 147 30 / 0.3);
   --sidebar-top: #0D1116;
   --sidebar-bottom: #16233E;
   --shadow: 0 12px 32px rgb(0 0 0 / 0.4);
