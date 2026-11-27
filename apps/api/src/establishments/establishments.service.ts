@@ -369,6 +369,7 @@ export class EstablishmentsService {
   /**
    * Retorna informações públicas do estabelecimento para a tela de login.
    * Busca o primeiro estabelecimento (single-tenant por instância).
+   * Em ambientes de demonstração, retorna apenas a marca do produto.
    */
   async getPublicInfo() {
     const est = await this.prisma.establishment.findFirst({
@@ -381,14 +382,23 @@ export class EstablishmentsService {
     
     if (!est) {
       return {
-        name: process.env.BRAND_NAME || 'Showroom',
+        name: null,
         logoUrl: null,
       };
     }
 
+    // Ambientes demo não exibem nome de estabelecimento
+    const brandName = process.env.BRAND_NAME || '';
+    const isGenericDemo = 
+      !est.name ||
+      est.name === brandName ||
+      est.name.toLowerCase().includes('showroom') ||
+      est.name.toLowerCase().includes('demo') ||
+      est.name.toLowerCase().includes('josepan');
+
     return {
-      name: est.name,
-      logoUrl: normalizeLogoUrl(est.logoUrl, est.slug),
+      name: isGenericDemo ? null : est.name,
+      logoUrl: isGenericDemo ? null : normalizeLogoUrl(est.logoUrl, est.slug),
     };
   }
 }
