@@ -1,10 +1,16 @@
 'use client';
 
-import { FormEvent, useState } from 'react';
+import { FormEvent, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { BRAND_NAME, HOME_PATH, IS_SIGNAGE, PRODUCT_NAME, PRODUCT_TAGLINE } from '@/lib/brand';
 import { BrandMark } from '@/components/BrandMark';
+import { resolveMediaUrl } from '@/lib/media-url';
+
+type PublicInfo = {
+  name: string;
+  logoUrl: string | null;
+};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,6 +18,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [publicInfo, setPublicInfo] = useState<PublicInfo | null>(null);
+
+  useEffect(() => {
+    // Busca informações públicas do estabelecimento para exibir na tela de login
+    api<PublicInfo>('/establishments/public/info', { auth: false })
+      .then(setPublicInfo)
+      .catch(() => {
+        // Sem API disponível, cai para a marca do build.
+        setPublicInfo({ name: BRAND_NAME, logoUrl: null });
+      });
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -32,11 +49,37 @@ export default function LoginPage() {
     }
   }
 
+  // A loja só é anunciada quando tem nome próprio, diferente da marca do produto.
+  const establishmentName =
+    publicInfo?.name && publicInfo.name !== PRODUCT_NAME ? publicInfo.name : null;
+  const establishmentLogo = resolveMediaUrl(publicInfo?.logoUrl);
+
   return (
     <div className="login-shell">
       <div className="login-panel stack">
         <div>
-          <h1 className="login-brand">{BRAND_NAME}</h1>
+          {IS_SIGNAGE ? (
+            <>
+              {/* Marca do produto (GradeVivo) como título principal */}
+              <h1 className="login-brand">{PRODUCT_NAME}</h1>
+              {/* Inserção elegante do nome da empresa */}
+              {establishmentName ? (
+                <div className="login-establishment">
+                  {establishmentLogo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={establishmentLogo}
+                      alt=""
+                      className="login-establishment-logo"
+                    />
+                  ) : null}
+                  <span className="login-establishment-name">{establishmentName}</span>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <h1 className="login-brand">{BRAND_NAME}</h1>
+          )}
           <p className="muted" style={{ marginTop: 8 }}>
             {IS_SIGNAGE ? 'E-mail e senha da sua loja.' : 'E-mail e senha da arena.'}
           </p>

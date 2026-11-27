@@ -23,6 +23,21 @@
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+/* Tema escuro */
+[data-theme="dark"] {
+  --bg: #0F1419;
+  --panel: #1A1F28;
+  --ink: #E8ECF1;
+  --muted: #9BA3B0;
+  --line: #2A3340;
+  --accent: #F7931E;
+  --accent-soft: #2A2415;
+  --accent-glow: rgb(247 147 30 / 0.25);
+  --sidebar-top: #0D1116;
+  --sidebar-bottom: #16233E;
+  --shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+}
+
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
@@ -1114,6 +1129,32 @@ tr:last-child td { border-bottom: 0; }
   margin-top: 12px;
   background: var(--brand-gradient);
   border-radius: 2px;
+}
+
+/* Inserção elegante do nome da empresa no login */
+.login-establishment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  border: 1px solid rgb(27 42 74 / 0.08);
+}
+
+.login-establishment-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.login-establishment-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
 }
 
 .login-product {

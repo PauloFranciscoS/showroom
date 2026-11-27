@@ -7,6 +7,7 @@ import { api, logout } from '@/lib/api';
 import type { LicenseInfo } from '@arenasport/shared';
 import { IconMenu, IconSidebarToggle, NavIcon } from '@/components/NavIcon';
 import { TopbarPulse } from '@/components/TopbarPulse';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { firstNameFrom } from '@/lib/court-alerts';
 import { resolveMediaUrl } from '@/lib/media-url';
 import { clearMeCache, fetchMe, type Me } from '@/lib/me';
@@ -336,6 +337,7 @@ export function AppShell({
               >
                 <IconSidebarToggle collapsed={sidebarCollapsed} />
               </button>
+              <ThemeToggle />
             </div>
             <div className="erp-topbar-brand">
               {logoUrl ? (

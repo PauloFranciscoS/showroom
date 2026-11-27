@@ -365,4 +365,30 @@ export class EstablishmentsService {
       },
     };
   }
+
+  /**
+   * Retorna informações públicas do estabelecimento para a tela de login.
+   * Busca o primeiro estabelecimento (single-tenant por instância).
+   */
+  async getPublicInfo() {
+    const est = await this.prisma.establishment.findFirst({
+      select: {
+        name: true,
+        logoUrl: true,
+        slug: true,
+      },
+    });
+    
+    if (!est) {
+      return {
+        name: process.env.BRAND_NAME || 'Showroom',
+        logoUrl: null,
+      };
+    }
+
+    return {
+      name: est.name,
+      logoUrl: normalizeLogoUrl(est.logoUrl, est.slug),
+    };
+  }
 }
