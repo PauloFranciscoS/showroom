@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { useSaveFeedback } from '@/components/SaveFeedback';
 import { PlaylistManager } from '@/components/cadastros/PlaylistManager';
 import { API_URL, api, authHeaders } from '@/lib/api';
+import { IS_SIGNAGE } from '@/lib/brand';
 import { fetchMe } from '@/lib/me';
 import { isAdminRole } from '@/lib/roles';
 
@@ -24,7 +25,17 @@ type Tab = 'library' | 'playlists';
 function CadastroMediaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const tab: Tab = searchParams.get('tab') === 'playlists' ? 'playlists' : 'library';
+  // Em signage, Playlists é a aba inicial: é por onde o conteúdo da TV é montado;
+  // a Biblioteca (arquivos) fica em `?tab=library`. Em arena a ordem é a antiga.
+  const requested = searchParams.get('tab');
+  const tab: Tab = IS_SIGNAGE
+    ? requested === 'library'
+      ? 'library'
+      : 'playlists'
+    : requested === 'playlists'
+      ? 'playlists'
+      : 'library';
+  const tabOrder: Tab[] = IS_SIGNAGE ? ['playlists', 'library'] : ['library', 'playlists'];
 
   const [items, setItems] = useState<Media[]>([]);
   const feedback = useSaveFeedback();
@@ -35,7 +46,7 @@ function CadastroMediaContent() {
   const [admin, setAdmin] = useState(false);
 
   function selectTab(next: Tab) {
-    router.replace(next === 'playlists' ? '/cadastros/media?tab=playlists' : '/cadastros/media');
+    router.replace(`/cadastros/media?tab=${next}`);
   }
 
   async function load() {
@@ -133,20 +144,16 @@ function CadastroMediaContent() {
         <Link href="/settings#midia">Configuração → Mídia</Link>.
       </p>
       <div className="erp-segment-tabs" style={{ marginTop: 8 }}>
-        <button
-          type="button"
-          className={tab === 'library' ? 'btn btn-sm' : 'btn secondary btn-sm'}
-          onClick={() => selectTab('library')}
-        >
-          Biblioteca
-        </button>
-        <button
-          type="button"
-          className={tab === 'playlists' ? 'btn btn-sm' : 'btn secondary btn-sm'}
-          onClick={() => selectTab('playlists')}
-        >
-          Playlists
-        </button>
+        {tabOrder.map((t) => (
+          <button
+            key={t}
+            type="button"
+            className={tab === t ? 'btn btn-sm' : 'btn secondary btn-sm'}
+            onClick={() => selectTab(t)}
+          >
+            {t === 'playlists' ? 'Playlists' : 'Biblioteca'}
+          </button>
+        ))}
       </div>
 
       {tab === 'library' ? (

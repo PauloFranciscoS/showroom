@@ -27,9 +27,100 @@ export function assignFrame(frame, embed) {
  * @param {string} embed
  * @returns {string} embed do YouTube com `mute=0`.
  */
-export function youtubeEmbedWithAudio(embed) {
+export function youtubePlaybackEmbed(embed, opts = {}) {
   if (!embed) return embed;
-  return embed.replace(/([?&])mute=1\b/, '$1mute=0').replace(/\bmute=1&/g, 'mute=0&');
+  let url;
+  try {
+    url = new URL(embed, 'https://www.youtube-nocookie.com');
+  } catch {
+    return embed;
+  }
+  const muted = opts.muted !== false;
+  const loop = Boolean(opts.loop);
+  url.searchParams.set('autoplay', '1');
+  url.searchParams.set('mute', muted ? '1' : '0');
+  url.searchParams.set('playsinline', '1');
+  url.searchParams.set('rel', '0');
+  url.searchParams.set('controls', '0');
+  url.searchParams.set('modestbranding', '1');
+  url.searchParams.set('enablejsapi', '1');
+  if (typeof location !== 'undefined' && location.origin && location.origin !== 'null') {
+    url.searchParams.set('origin', location.origin);
+  }
+  const id = url.pathname.split('/').filter(Boolean).pop();
+  if (loop && id) {
+    url.searchParams.set('loop', '1');
+    url.searchParams.set('playlist', id);
+  } else {
+    url.searchParams.delete('loop');
+    url.searchParams.delete('playlist');
+  }
+  return url.toString();
+}
+
+export function youtubeEmbedWithAudio(embed) {
+  return youtubePlaybackEmbed(embed, { muted: false, loop: true });
+}
+
+export function bindYoutubePlayer(frame, handlers) {
+  if (!frame) return () => {};
+  let ended = false;
+  let durationSent = false;
+  const command = (func, args = []) => {
+    frame.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args }),
+      '*',
+    );
+  };
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    handlers.onEnded?.();
+  };
+  const handshake = () => {
+    frame.contentWindow?.postMessage(
+      JSON.stringify({
+        event: 'listening',
+        id: frame.id || 'lobby-youtube',
+        channel: 'widget',
+      }),
+      '*',
+    );
+    command('addEventListener', ['onStateChange']);
+    command('playVideo');
+  };
+  frame.addEventListener('load', handshake);
+  const onMsg = (ev) => {
+    if (!String(ev.origin || '').includes('youtube')) return;
+    let data = ev.data;
+    if (typeof data === 'string') {
+      try {
+        data = JSON.parse(data);
+      } catch {
+        return;
+      }
+    }
+    if (!data || typeof data !== 'object') return;
+    if (data.event === 'onReady') command('playVideo');
+    const info = data.info;
+    if (data.event === 'onStateChange' && Number(info) === 0) finish();
+    if (data.event === 'infoDelivery' && info && typeof info === 'object') {
+      if (info.playerState === 0) finish();
+      if (
+        !durationSent &&
+        typeof info.duration === 'number' &&
+        info.duration > 1
+      ) {
+        durationSent = true;
+        handlers.onDuration?.(info.duration);
+      }
+    }
+  };
+  window.addEventListener('message', onMsg);
+  return () => {
+    frame.removeEventListener('load', handshake);
+    window.removeEventListener('message', onMsg);
+  };
 }
 
 export function hideLobbyAudioHint() {

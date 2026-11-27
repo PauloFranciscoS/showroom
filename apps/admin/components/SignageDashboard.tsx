@@ -111,7 +111,7 @@ export function SignageDashboard() {
     >
       {/* Indicadores na ordem do protótipo do produto. */}
       <div className="kpi-grid kpi-grid-5">
-        <Link className="kpi brand" href="/cadastros/media">
+        <Link className="kpi brand" href="/cadastros/media?tab=library">
           <p className="kpi-label">Total de Mídias</p>
           <p className="kpi-value mono">{loading ? '—' : media.length}</p>
         </Link>
@@ -143,7 +143,7 @@ export function SignageDashboard() {
 
       <div className="toolbar">
         <div className="toolbar-left">
-          <Link className="btn btn-sm" href="/cadastros/media">
+          <Link className="btn btn-sm" href="/cadastros/media?tab=library">
             Nova mídia
           </Link>
           <Link className="btn secondary btn-sm" href="/cadastros/playlists">
@@ -226,7 +226,7 @@ export function SignageDashboard() {
           <section className="panel">
             <div className="panel-head">
               <h2>Gerenciamento de Mídias</h2>
-              <Link className="btn secondary btn-sm" href="/cadastros/media">
+              <Link className="btn secondary btn-sm" href="/cadastros/media?tab=library">
                 Abrir
               </Link>
             </div>
@@ -238,7 +238,8 @@ export function SignageDashboard() {
                 </div>
               ) : media.length === 0 ? (
                 <p className="muted" style={{ padding: 14 }}>
-                  Nenhuma mídia. Envie arquivos em <Link href="/cadastros/media">Mídias</Link>.
+                  Nenhuma mídia. Envie arquivos em{' '}
+                  <Link href="/cadastros/media?tab=library">Mídias</Link>.
                 </p>
               ) : (
                 <table className="erp-table">

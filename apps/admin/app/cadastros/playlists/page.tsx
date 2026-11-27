@@ -28,7 +28,10 @@ export default function PlaylistsPage() {
     <AppShell subtitle="Playlists">
       <p className="muted" style={{ margin: 0 }}>
         Sequências de mídia exibidas nas telas. Os arquivos ficam em{' '}
-        <Link href="/cadastros/media">{IS_SIGNAGE ? 'Mídias' : 'Cadastros → Mídia'}</Link>.
+        <Link href={IS_SIGNAGE ? '/cadastros/media?tab=library' : '/cadastros/media'}>
+          {IS_SIGNAGE ? 'Mídias' : 'Cadastros → Mídia'}
+        </Link>
+        .
       </p>
       <PlaylistManager active admin={admin} />
     </AppShell>
