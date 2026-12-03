@@ -35,7 +35,7 @@ export function youtubePlaybackEmbed(embed, opts = {}) {
   } catch {
     return embed;
   }
-  const muted = opts.muted !== false;
+  const muted = Boolean(opts.muted);
   const loop = Boolean(opts.loop);
   url.searchParams.set('autoplay', '1');
   url.searchParams.set('mute', muted ? '1' : '0');
@@ -43,6 +43,9 @@ export function youtubePlaybackEmbed(embed, opts = {}) {
   url.searchParams.set('rel', '0');
   url.searchParams.set('controls', '0');
   url.searchParams.set('modestbranding', '1');
+  url.searchParams.set('iv_load_policy', '3');
+  url.searchParams.set('disablekb', '1');
+  url.searchParams.set('fs', '0');
   url.searchParams.set('enablejsapi', '1');
   if (typeof location !== 'undefined' && location.origin && location.origin !== 'null') {
     url.searchParams.set('origin', location.origin);

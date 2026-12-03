@@ -126,7 +126,7 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.add('hidden');
     els.lobbyImage?.classList.add('hidden');
     const embed = youtubePlaybackEmbed(item.embedUrl || item.url, {
-      muted: true,
+      muted: false,
       loop: lobbyPlaylist.length <= 1,
     });
     assignFrame(els.lobbyYoutube, embed);

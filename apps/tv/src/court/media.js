@@ -1,7 +1,7 @@
 /** Zona de vídeo da quadra: vídeo único, YouTube ou playlist rotativa. */
 import { API_URL } from '../config.js';
 import { els } from '../dom.js';
-import { assignFrame, mediaUrl, startVideo } from '../media.js';
+import { assignFrame, mediaUrl, startVideo, youtubePlaybackEmbed } from '../media.js';
 
 /** @type {ReturnType<typeof setTimeout>|null} */
 let courtRotateTimer = null;
@@ -28,7 +28,8 @@ function showCourtItem(item) {
   if (item.kind === 'youtube' || item.mimeType === 'video/youtube') {
     els.video.pause();
     els.video.classList.remove('active');
-    assignFrame(els.courtYoutube, item.embedUrl || item.url);
+    const embed = youtubePlaybackEmbed(item.embedUrl || item.url, { muted: false, loop: true });
+    assignFrame(els.courtYoutube, embed);
     return;
   }
   hideCourtYoutube();

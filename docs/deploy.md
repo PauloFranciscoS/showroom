@@ -64,6 +64,13 @@ curl -sk --resolve tv-cliente.pfstech.com.br:443:<IP> https://tv-cliente.pfstech
 ```
 No navegador: `https://cliente.pfstech.com.br` (painel) e `https://tv-cliente.pfstech.com.br/?mode=display` (TV).
 
+## Persistência de Pareamento e Atualizações
+- O stack no Coolify (`docker-compose.coolify.josepan.yml`) utiliza volume nomeado persistente (`josepan_pg:/var/lib/postgresql/data`) para o banco Postgres. Isso garante que os tokens de pareamento das TVs (`DisplayScreen.deviceToken`) sejam preservados em qualquer atualização (*rebuild* ou *restart*), eliminando a necessidade de re-cadastrar TVs no painel.
+
+## Reprodução do YouTube (Com Áudio e Sem Anúncios)
+- O player de mídia da TV (`apps/tv`) foi otimizado para reproduzir vídeos do YouTube em playlists automaticamente e com som (`muted: false`, `autoplay=1`).
+- Parâmetros anti-comerciais estritos (`rel=0`, `modestbranding=1`, `iv_load_policy=3`, `controls=0`, `disablekb=1`, `fs=0`) garantem exibição limpa, sem anúncios de terceiros ou distrações comerciais, ideal para vitrines de lojas.
+
 ## Conteúdo (no painel)
 1. **Mídia** → enviar as peças (vão para a pasta R2 do cliente).
 2. **TVs divulgação** → playlist **Vitrine** → adicionar as peças + duração.
