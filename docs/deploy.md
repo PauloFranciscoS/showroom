@@ -64,8 +64,9 @@ curl -sk --resolve tv-cliente.pfstech.com.br:443:<IP> https://tv-cliente.pfstech
 ```
 No navegador: `https://cliente.pfstech.com.br` (painel) e `https://tv-cliente.pfstech.com.br/?mode=display` (TV).
 
-## Persistência de Pareamento e Atualizações
-- O stack no Coolify (`docker-compose.coolify.josepan.yml`) utiliza volume nomeado persistente (`josepan_pg:/var/lib/postgresql/data`) para o banco Postgres. Isso garante que os tokens de pareamento das TVs (`DisplayScreen.deviceToken`) sejam preservados em qualquer atualização (*rebuild* ou *restart*), eliminando a necessidade de re-cadastrar TVs no painel.
+## Persistência de Pareamento, Licença e Atualizações
+- O stack no Coolify (`docker-compose.coolify.josepan.yml`) utiliza volume nomeado persistente (`josepan_pg:/var/lib/postgresql/data`) para o banco Postgres. Isso garante que os tokens de pareamento das TVs (`DisplayScreen.deviceToken`) e a **licença ativa do estabelecimento** (`licenseKey`, `licenseStatus`, `licenseExpiresAt`, `licensedTo`) sejam rigorosamente preservados em qualquer atualização (*rebuild* ou *restart*).
+- Os scripts de inicialização da API (`ensure-admin-password.js`) e migrações são idempotentes e nunca sobrescrevem ou invalidam o estado de licenciamento do cliente.
 
 ## Reprodução do YouTube (Com Áudio e Sem Anúncios)
 - O player de mídia da TV (`apps/tv`) foi otimizado para reproduzir vídeos do YouTube em playlists automaticamente e com som (`muted: false`, `autoplay=1`).
