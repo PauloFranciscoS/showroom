@@ -311,12 +311,12 @@ export function applyLobbyState(state) {
   }
   lobbySig = sig;
   const newPlaylist = Array.isArray(state.playlist) ? state.playlist : [];
-  if (lobbyPlaylist.length === 0) {
+  if (lobbyPlaylist.length === 0 || newPlaylist.length === 0) {
     lobbyPlaylist = newPlaylist;
     lobbyIndex = 0;
-    showLobbyItem(lobbyPlaylist[0]);
+    showLobbyItem(lobbyPlaylist[0] || null);
   } else {
-    // Non-disruptive update: update playlist array in background without interrupting current playing item
+    // Non-disruptive update: update playlist array in background without interrupting current playing item if still present
     const currentItem = lobbyPlaylist[lobbyIndex];
     lobbyPlaylist = newPlaylist;
     if (currentItem) {
@@ -328,8 +328,12 @@ export function applyLobbyState(state) {
       if (foundIdx !== -1) {
         lobbyIndex = foundIdx;
       } else {
-        lobbyIndex = Math.min(lobbyIndex, Math.max(0, lobbyPlaylist.length - 1));
+        lobbyIndex = 0;
+        showLobbyItem(lobbyPlaylist[0]);
       }
+    } else {
+      lobbyIndex = 0;
+      showLobbyItem(lobbyPlaylist[0]);
     }
   }
 }
