@@ -1,7 +1,6 @@
 /** Modo divulgação (lobby): playlist de mídia, mensagem rotativa e áudio. */
 import { els, showLobby } from './dom.js';
-import { API_URL, BRAND_NAME, PRODUCT_NAME } from './config.js';
-import { app } from './state.js';
+import { BRAND_NAME, PRODUCT_NAME } from './config.js';
 import {
   assignFrame,
   hideLobbyAudioHint,
@@ -306,35 +305,4 @@ export function initDisplayAudioUi() {
   window.addEventListener('click', () => {
     unlockLobbyAudio();
   });
-}
-
-export function initDisplayUi() {
-  initDisplayAudioUi();
-  const syncBtn = document.getElementById('lobby-sync-btn');
-  if (syncBtn) {
-    syncBtn.addEventListener('click', () => {
-      syncBtn.textContent = '⏳ Sincronizando...';
-      if (app.deviceToken) {
-        fetch(`${API_URL}/api/displays/heartbeat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deviceToken: app.deviceToken }),
-        })
-          .then((r) => r.json())
-          .then((data) => {
-            if (data?.state) applyLobbyState(data.state);
-            syncBtn.textContent = '✓ Sincronizado';
-            setTimeout(() => {
-              syncBtn.textContent = '🔄 Sincronizar';
-            }, 2000);
-          })
-          .catch(() => {
-            syncBtn.textContent = 'Erro';
-            setTimeout(() => {
-              syncBtn.textContent = '🔄 Sincronizar';
-            }, 2000);
-          });
-      }
-    });
-  }
 }
