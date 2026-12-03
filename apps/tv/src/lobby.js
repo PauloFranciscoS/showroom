@@ -128,17 +128,12 @@ function showLobbyItem(item) {
     els.lobbyVideo?.pause();
     els.lobbyVideo?.classList.add('hidden');
     els.lobbyImage?.classList.add('hidden');
-    const shouldMute = !lobbyWithAudio || !lobbyAudioUnlocked;
     const embed = youtubePlaybackEmbed(item.embedUrl || item.url, {
-      muted: shouldMute,
+      muted: !lobbyWithAudio,
       loop: lobbyPlaylist.length <= 1,
     });
     assignFrame(els.lobbyYoutube, embed);
-    if (lobbyWithAudio && !lobbyAudioUnlocked) {
-      showLobbyAudioHint();
-    } else {
-      hideLobbyAudioHint();
-    }
+    hideLobbyAudioHint();
     if (lobbyPlaylist.length > 1) {
       const itemDuration = Math.max(15, Number(item.durationSec || 30));
       armLobbyRotate(itemDuration * 1000, gen);
@@ -172,12 +167,12 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.remove('hidden');
     frame?.style.removeProperty('--lobby-blur');
     if (els.lobbyVideo) els.lobbyVideo.loop = lobbyPlaylist.length <= 1;
-    const shouldMute = !lobbyWithAudio || !lobbyAudioUnlocked;
-    startVideo(els.lobbyVideo, url, undefined, { muted: shouldMute });
-    if (lobbyWithAudio && !lobbyAudioUnlocked) {
-      showLobbyAudioHint();
-    } else {
-      hideLobbyAudioHint();
+    startVideo(els.lobbyVideo, url, undefined, { muted: !lobbyWithAudio });
+    hideLobbyAudioHint();
+    if (els.lobbyVideo) {
+      els.lobbyVideo.muted = !lobbyWithAudio;
+      els.lobbyVideo.volume = 1;
+      els.lobbyVideo.play().catch(() => {});
     }
     const video = els.lobbyVideo;
     if (video && lobbyPlaylist.length > 1) {
@@ -287,6 +282,25 @@ export function applyLobbyState(state) {
   const nextWithAudio = state?.withAudio !== false;
   const audioChanged = nextWithAudio !== lobbyWithAudio;
   lobbyWithAudio = nextWithAudio;
+
+  if (lobbyWithAudio) {
+    lobbyAudioUnlocked = true;
+    hideLobbyAudioHint();
+    if (els.lobbyVideo) {
+      els.lobbyVideo.muted = false;
+      els.lobbyVideo.volume = 1;
+      els.lobbyVideo.play().catch(() => {});
+    }
+    if (els.lobbyYoutube && !els.lobbyYoutube.classList.contains('hidden')) {
+      const src = els.lobbyYoutube.getAttribute('src');
+      if (src) {
+        assignFrame(
+          els.lobbyYoutube,
+          youtubePlaybackEmbed(src, { muted: false, loop: lobbyPlaylist.length <= 1 }),
+        );
+      }
+    }
+  }
 
   const sig = lobbyStateSig(state);
   if (sig === lobbySig) {
