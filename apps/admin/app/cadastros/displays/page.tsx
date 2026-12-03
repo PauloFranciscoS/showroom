@@ -151,7 +151,7 @@ export default function DisplaysPage() {
   return (
     <AppShell subtitle="TVs de divulgação">
       <p className="muted" style={{ margin: 0 }}>
-        Abra a TV em <code className="mono">https://tv-arena.pfstech.com.br</code> (com ou sem{' '}
+        Abra a TV em <code className="mono">https://tv.pfstech.com.br</code> (com ou sem{' '}
         <code className="mono">?mode=display</code> — após vincular, ela entra no modo certo
         sozinha), anote o código e vincule abaixo. Excluir uma TV já vinculada exige senha de
         administrador.

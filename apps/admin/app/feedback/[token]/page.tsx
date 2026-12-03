@@ -63,7 +63,7 @@ export default function PublicFeedbackPage() {
   return (
     <div className="login-shell">
       <div className="login-panel" style={{ width: 'min(480px, 100%)' }}>
-        <p className="login-brand">ArenaSport</p>
+        <p className="login-brand">GradeVivo</p>
         {view ? (
           <>
             <p className="muted" style={{ marginTop: 0 }}>

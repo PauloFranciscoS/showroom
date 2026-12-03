@@ -250,11 +250,6 @@ export function AppShell({
       </nav>
 
       <div className="erp-sidebar-foot">
-        {IS_SIGNAGE && admin ? (
-          <Link className="btn secondary btn-sm erp-license-btn" href="/settings#licenca">
-            Licenciamento
-          </Link>
-        ) : null}
         <div className="erp-user">
           <strong>{firstNameFrom(displayUser) || displayUser}</strong>
           <span className="muted">{admin ? 'Administrador' : 'Operador'}</span>
