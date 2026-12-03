@@ -7,7 +7,7 @@ import { reconcileBindingWithApi, startBindingWatch } from './binding-watch.js';
 import { applySnapshot } from './court/scoreboard.js';
 import { els, setConnected, showDisplay } from './dom.js';
 import { startDisplayHeartbeat, startHeartbeat } from './heartbeat.js';
-import { applyLobbyState, initDisplayAudioUi } from './lobby.js';
+import { applyLobbyState, initDisplayUi } from './lobby.js';
 import { redirectToStoredTokenMode } from './mode.js';
 import { beginPairing } from './pairing.js';
 import { connectSocket } from './socket.js';
@@ -28,7 +28,7 @@ function applyBranding() {
 }
 
 async function boot() {
-  initDisplayAudioUi();
+  initDisplayUi();
   connectSocket();
 
   const resolved = await reconcileBindingWithApi();

@@ -367,6 +367,9 @@ export function PlaylistManager({ active, admin = false }: Props) {
   function editorForm(submit: (e: FormEvent) => void, submitLabel: string, submitBusyLabel: string) {
     return (
       <form className="stack" onSubmit={submit} style={{ gap: 14 }}>
+        <div style={{ background: 'rgba(247, 147, 30, 0.12)', border: '1px solid var(--accent)', padding: '10px 14px', borderRadius: 8, fontSize: '0.9rem', color: 'var(--text)' }}>
+          ⚠️ <strong>Atenção:</strong> As alterações salvas serão aplicadas <strong>imediatamente na TV</strong> (sincronização em tempo real).
+        </div>
         <p className="muted" style={{ margin: 0 }}>
           Na mesma playlist pode juntar vídeos já enviados e links do YouTube.
         </p>

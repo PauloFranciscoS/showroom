@@ -53,7 +53,7 @@ export function youtubeEmbedUrl(raw: string, opts?: { muted?: boolean }) {
   const id = youtubeVideoId(raw);
   if (!id) return null;
   const mute = opts?.muted === false ? '0' : '1';
-  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${mute}&rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${id}&controls=0`;
+  return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=${mute}&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${id}&controls=0&enablejsapi=1`;
 }
 
 export function isLikelyImageUrl(url: string) {

@@ -1,6 +1,7 @@
 /** Modo divulgação (lobby): playlist de mídia, mensagem rotativa e áudio. */
 import { els, showLobby } from './dom.js';
-import { BRAND_NAME, PRODUCT_NAME } from './config.js';
+import { API_URL, BRAND_NAME, PRODUCT_NAME } from './config.js';
+import { app } from './state.js';
 import {
   assignFrame,
   hideLobbyAudioHint,
@@ -132,7 +133,8 @@ function showLobbyItem(item) {
     assignFrame(els.lobbyYoutube, embed);
     hideLobbyAudioHint();
     if (lobbyPlaylist.length > 1) {
-      armLobbyRotate(15 * 60 * 1000, gen);
+      const itemDuration = Math.max(15, Number(item.durationSec || 30));
+      armLobbyRotate(itemDuration * 1000, gen);
       unbindYoutube = bindYoutubePlayer(els.lobbyYoutube, {
         onEnded: () => {
           if (gen === lobbyPlaybackGen) advanceLobby();
@@ -271,9 +273,28 @@ export function applyLobbyState(state) {
   const sig = lobbyStateSig(state);
   if (sig === lobbySig) return;
   lobbySig = sig;
-  lobbyPlaylist = Array.isArray(state.playlist) ? state.playlist : [];
-  lobbyIndex = 0;
-  showLobbyItem(lobbyPlaylist[0]);
+  const newPlaylist = Array.isArray(state.playlist) ? state.playlist : [];
+  if (lobbyPlaylist.length === 0) {
+    lobbyPlaylist = newPlaylist;
+    lobbyIndex = 0;
+    showLobbyItem(lobbyPlaylist[0]);
+  } else {
+    // Non-disruptive update: update playlist array in background without interrupting current playing item
+    const currentItem = lobbyPlaylist[lobbyIndex];
+    lobbyPlaylist = newPlaylist;
+    if (currentItem) {
+      const foundIdx = lobbyPlaylist.findIndex(
+        (it) =>
+          (currentItem.mediaAssetId && it.mediaAssetId === currentItem.mediaAssetId) ||
+          (currentItem.url && it.url === currentItem.url)
+      );
+      if (foundIdx !== -1) {
+        lobbyIndex = foundIdx;
+      } else {
+        lobbyIndex = Math.min(lobbyIndex, Math.max(0, lobbyPlaylist.length - 1));
+      }
+    }
+  }
 }
 
 /** Clique na dica, toque ou tecla de controle remoto desbloqueiam o áudio (autoplay com som). */
@@ -285,4 +306,35 @@ export function initDisplayAudioUi() {
   window.addEventListener('click', () => {
     unlockLobbyAudio();
   });
+}
+
+export function initDisplayUi() {
+  initDisplayAudioUi();
+  const syncBtn = document.getElementById('lobby-sync-btn');
+  if (syncBtn) {
+    syncBtn.addEventListener('click', () => {
+      syncBtn.textContent = '⏳ Sincronizando...';
+      if (app.deviceToken) {
+        fetch(`${API_URL}/api/displays/heartbeat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ deviceToken: app.deviceToken }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data?.state) applyLobbyState(data.state);
+            syncBtn.textContent = '✓ Sincronizado';
+            setTimeout(() => {
+              syncBtn.textContent = '🔄 Sincronizar';
+            }, 2000);
+          })
+          .catch(() => {
+            syncBtn.textContent = 'Erro';
+            setTimeout(() => {
+              syncBtn.textContent = '🔄 Sincronizar';
+            }, 2000);
+          });
+      }
+    });
+  }
 }

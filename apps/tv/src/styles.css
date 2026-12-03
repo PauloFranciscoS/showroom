@@ -279,6 +279,7 @@ body {
   object-fit: cover;
   display: block;
   border: 0;
+  pointer-events: none;
 }
 .lobby-media img {
   width: 100%;
@@ -443,6 +444,7 @@ body {
   border: 0;
   background: #000;
   z-index: 2;
+  pointer-events: none;
 }
 .video-placeholder {
   position: absolute;

@@ -40,57 +40,9 @@ function token(bytes = 16) {
  * Idempotente: não duplica se já existir.
  */
 async function ensureSignageDefaults(prisma, establishment) {
-  let playlist = await prisma.playlist.findFirst({
-    where: { establishmentId: establishment.id },
-    orderBy: { createdAt: 'asc' },
-  });
-  if (!playlist) {
-    playlist = await prisma.playlist.create({
-      data: {
-        establishmentId: establishment.id,
-        name: 'Vitrine',
-        tickerMessage: `Bem-vindo à ${establishment.name}`,
-        items: [],
-      },
-    });
-  }
-  // TVs sem playlist própria caem nesta playlist padrão do estabelecimento.
-  if (!establishment.defaultPlaylistId) {
-    await prisma.establishment.update({
-      where: { id: establishment.id },
-      data: { defaultPlaylistId: playlist.id },
-    });
-  }
-  // Unidade padrão (local/filial) onde ficam as TVs.
-  let unit = await prisma.unit.findFirst({
-    where: { establishmentId: establishment.id, archivedAt: null },
-    orderBy: { createdAt: 'asc' },
-  });
-  if (!unit) {
-    unit = await prisma.unit.create({
-      data: { establishmentId: establishment.id, name: establishment.name || 'Loja' },
-    });
-  }
-  const screen = await prisma.displayScreen.findFirst({
-    where: { establishmentId: establishment.id },
-  });
-  if (!screen) {
-    await prisma.displayScreen.create({
-      data: {
-        establishmentId: establishment.id,
-        name: 'TV da Loja',
-        unitId: unit.id,
-        playlist: [],
-        playlistId: playlist.id,
-      },
-    });
-  } else if (!screen.unitId) {
-    await prisma.displayScreen.update({
-      where: { id: screen.id },
-      data: { unitId: unit.id },
-    });
-  }
-  await ensureSignageMedia(prisma, establishment);
+  // A pedido do usuário: sube sem nenhuma playlist, unidade ou tela padrão criada automaticamente.
+  // O lojista cria tudo manualmente no painel conforme sua necessidade.
+  return;
 }
 
 /**

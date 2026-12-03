@@ -11,6 +11,7 @@ Sistema de **sinalização digital para lojas** (padarias, farmácias, comércio
 | [Sinalização (Digital Signage)](signage.md) | Modelo do produto: **Unidades**, dispositivos, **agendamento de conteúdo**, status das TVs (ativas/offline/desincronizadas) e **licença/plano**. |
 | [Licenciamento](licenciamento.md) | PRD + arquitetura do **painel/API de licenças** paralelo e o contrato com o sistema principal (chave assinada, bloqueio por inadimplência). |
 | [Deploy de um cliente](deploy.md) | Passo a passo no Coolify + Cloudflare R2, com as **lições** (https, subdomínio de 1 nível, mapeamento de domínio por serviço). **Comece aqui.** |
+| [Projeto Template e Multi-Instância](template-repo.md) | Estratégia de versionamento, higienização e duplicação para subir novos ambientes padronizados. |
 | [Ambiente Showroom](showroom.md) | O ambiente de demonstração (`showroom.pfstech.com.br`) para apresentar a qualquer prospect. |
 | [Arquitetura](architecture.md) | Apps (api/admin/tv/gateway), fluxo e componentes. |
 | [CODEMAPS](CODEMAPS/INDEX.md) | Mapa enxuto do código (API, admin, TV, dados, licença, integrações). Atualizar a cada mudança estrutural. |
