@@ -22,6 +22,7 @@ let detachLobbyVideo = null;
 let lobbySig = '';
 let lobbyLicenseBlocked = false;
 let lobbyAudioUnlocked = false;
+let lobbyWithAudio = true;
 /** @type {string[]} */
 let lobbyTickerParts = [];
 let lobbyTickerIndex = 0;
@@ -128,15 +129,11 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.add('hidden');
     els.lobbyImage?.classList.add('hidden');
     const embed = youtubePlaybackEmbed(item.embedUrl || item.url, {
-      muted: !lobbyAudioUnlocked,
+      muted: !lobbyWithAudio,
       loop: lobbyPlaylist.length <= 1,
     });
     assignFrame(els.lobbyYoutube, embed);
-    if (!lobbyAudioUnlocked) {
-      showLobbyAudioHint();
-    } else {
-      hideLobbyAudioHint();
-    }
+    hideLobbyAudioHint();
     if (lobbyPlaylist.length > 1) {
       const itemDuration = Math.max(15, Number(item.durationSec || 30));
       armLobbyRotate(itemDuration * 1000, gen);
@@ -170,12 +167,8 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.remove('hidden');
     frame?.style.removeProperty('--lobby-blur');
     if (els.lobbyVideo) els.lobbyVideo.loop = lobbyPlaylist.length <= 1;
-    startVideo(els.lobbyVideo, url, undefined, { muted: !lobbyAudioUnlocked });
-    if (!lobbyAudioUnlocked) {
-      showLobbyAudioHint();
-    } else {
-      hideLobbyAudioHint();
-    }
+    startVideo(els.lobbyVideo, url, undefined, { muted: !lobbyWithAudio });
+    hideLobbyAudioHint();
     const video = els.lobbyVideo;
     if (video && lobbyPlaylist.length > 1) {
       const onMeta = () => {
@@ -212,7 +205,7 @@ function lobbyStateSig(state) {
   const items = (state?.playlist || [])
     .map((item) => `${item.kind}:${item.embedUrl || item.url}:${item.durationSec}`)
     .join('|');
-  return `${state?.name || ''}\n${state?.licenseBlocked ? 'blocked' : 'active'}\n${items}`;
+  return `${state?.name || ''}\n${state?.licenseBlocked ? 'blocked' : 'active'}\nwithAudio:${state?.withAudio !== false}\n${items}`;
 }
 
 /** @param {string} [message] */
@@ -280,8 +273,18 @@ export function applyLobbyState(state) {
   lobbyLicenseBlocked = Boolean(state.licenseBlocked);
   if (els.lobbyName) els.lobbyName.textContent = state.name || 'Divulgação';
   renderLobbyMessage(state.message);
+  
+  const nextWithAudio = state?.withAudio !== false;
+  const audioChanged = nextWithAudio !== lobbyWithAudio;
+  lobbyWithAudio = nextWithAudio;
+
   const sig = lobbyStateSig(state);
-  if (sig === lobbySig) return;
+  if (sig === lobbySig) {
+    if (audioChanged && lobbyPlaylist.length > 0) {
+      showLobbyItem(lobbyPlaylist[lobbyIndex]);
+    }
+    return;
+  }
   lobbySig = sig;
   const newPlaylist = Array.isArray(state.playlist) ? state.playlist : [];
   if (lobbyPlaylist.length === 0) {

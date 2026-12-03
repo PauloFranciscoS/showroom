@@ -315,6 +315,7 @@ model DisplayScreen {
   playlist         Json             @default("[]")
   playlistId       String?
   playlistRef      Playlist?        @relation(fields: [playlistId], references: [id], onDelete: SetNull)
+  withAudio        Boolean          @default(true)
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
 

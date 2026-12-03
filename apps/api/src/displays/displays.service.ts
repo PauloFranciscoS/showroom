@@ -115,6 +115,7 @@ export class DisplaysService {
       playlist?: string[];
       playlistId?: string | null;
       unitId?: string | null;
+      withAudio?: boolean;
     },
     actor?: AuditActor,
   ) {
@@ -136,11 +137,12 @@ export class DisplaysService {
       }
     }
 
-    // Conteúdo efetivo mudou? (faixa, playlist própria, legado ou unidade → agendamentos diferentes)
+    // Conteúdo efetivo mudou? (faixa, playlist própria, legado, unidade ou áudio)
     const contentChanged =
       data.message !== undefined ||
       data.playlist !== undefined ||
       data.playlistId !== undefined ||
+      data.withAudio !== undefined ||
       (nextUnitId !== undefined && nextUnitId !== before.unitId);
 
     const updated = await this.prisma.displayScreen.update({
@@ -156,6 +158,7 @@ export class DisplaysService {
               ? null
               : data.playlistId,
         unitId: nextUnitId,
+        withAudio: data.withAudio !== undefined ? data.withAudio : undefined,
         contentVersion: contentChanged ? { increment: 1 } : undefined,
       },
     });
@@ -371,7 +374,7 @@ export class DisplaysService {
       });
       if (pl) {
         playlist = await this.playlists.resolveItems(screen.establishmentId, pl.items, {
-          withAudio: true,
+          withAudio: screen.withAudio,
         });
       }
     } else {
@@ -381,7 +384,7 @@ export class DisplaysService {
         mediaAssetId,
       }));
       playlist = await this.playlists.resolveItems(screen.establishmentId, legacyItems, {
-        withAudio: true,
+        withAudio: screen.withAudio,
       });
     }
 
@@ -391,6 +394,7 @@ export class DisplaysService {
       message: screen.message,
       playlistId: effectivePlaylistId,
       playlist,
+      withAudio: screen.withAudio,
       contentVersion: screen.contentVersion,
       licenseBlocked: false,
       licenseStatus,

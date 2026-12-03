@@ -8,7 +8,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { IsArray, IsOptional, IsString, Length, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsOptional, IsString, Length, MinLength } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
@@ -23,6 +23,10 @@ class CreateDisplayDto {
   @IsOptional()
   @IsString()
   unitId?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  withAudio?: boolean;
 }
 
 class UpdateDisplayDto {
@@ -47,6 +51,10 @@ class UpdateDisplayDto {
   @IsOptional()
   @IsString()
   unitId?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  withAudio?: boolean;
 }
 
 class PairDto {

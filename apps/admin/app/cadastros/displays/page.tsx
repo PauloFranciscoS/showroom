@@ -18,6 +18,7 @@ type Display = {
   unitId?: string | null;
   unit?: { id: string; name: string } | null;
   deviceToken?: string | null;
+  withAudio?: boolean;
 };
 
 type PlaylistOpt = { id: string; name: string };
@@ -37,6 +38,7 @@ export default function DisplaysPage() {
   const [editMessage, setEditMessage] = useState('');
   const [editPlaylistId, setEditPlaylistId] = useState('');
   const [editUnitId, setEditUnitId] = useState('');
+  const [editWithAudio, setEditWithAudio] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<Display | null>(null);
   const [adminPassword, setAdminPassword] = useState('');
   const [admin, setAdmin] = useState(false);
@@ -110,6 +112,7 @@ export default function DisplaysPage() {
           message: editMessage || null,
           playlistId: editPlaylistId || null,
           unitId: editUnitId || null,
+          withAudio: editWithAudio,
         }),
       });
       setEditing(null);
@@ -304,6 +307,14 @@ export default function DisplaysPage() {
                   em Cadastros → Mídia.
                 </span>
               </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={editWithAudio}
+                  onChange={(e) => setEditWithAudio(e.target.checked)}
+                />
+                <span>Reproduzir com som (Áudio ligado)</span>
+              </label>
               <button className="btn" type="submit">
                 Guardar
               </button>
@@ -389,6 +400,7 @@ export default function DisplaysPage() {
                             setEditMessage(d.message || '');
                             setEditPlaylistId(d.playlistId || '');
                             setEditUnitId(d.unitId || d.unit?.id || '');
+                            setEditWithAudio(d.withAudio ?? true);
                           }}
                         >
                           Editar
