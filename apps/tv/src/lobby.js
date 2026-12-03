@@ -21,6 +21,7 @@ let unbindYoutube = null;
 let detachLobbyVideo = null;
 let lobbySig = '';
 let lobbyLicenseBlocked = false;
+let lobbyAudioUnlocked = false;
 /** @type {string[]} */
 let lobbyTickerParts = [];
 let lobbyTickerIndex = 0;
@@ -34,6 +35,7 @@ export function resetLobbyState() {
 }
 
 function unlockLobbyAudio() {
+  lobbyAudioUnlocked = true;
   hideLobbyAudioHint();
   if (els.lobbyVideo) {
     els.lobbyVideo.muted = false;
@@ -126,11 +128,15 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.add('hidden');
     els.lobbyImage?.classList.add('hidden');
     const embed = youtubePlaybackEmbed(item.embedUrl || item.url, {
-      muted: false,
+      muted: !lobbyAudioUnlocked,
       loop: lobbyPlaylist.length <= 1,
     });
     assignFrame(els.lobbyYoutube, embed);
-    hideLobbyAudioHint();
+    if (!lobbyAudioUnlocked) {
+      showLobbyAudioHint();
+    } else {
+      hideLobbyAudioHint();
+    }
     if (lobbyPlaylist.length > 1) {
       const itemDuration = Math.max(15, Number(item.durationSec || 30));
       armLobbyRotate(itemDuration * 1000, gen);
@@ -164,7 +170,12 @@ function showLobbyItem(item) {
     els.lobbyVideo?.classList.remove('hidden');
     frame?.style.removeProperty('--lobby-blur');
     if (els.lobbyVideo) els.lobbyVideo.loop = lobbyPlaylist.length <= 1;
-    startVideo(els.lobbyVideo, url, undefined, { muted: false });
+    startVideo(els.lobbyVideo, url, undefined, { muted: !lobbyAudioUnlocked });
+    if (!lobbyAudioUnlocked) {
+      showLobbyAudioHint();
+    } else {
+      hideLobbyAudioHint();
+    }
     const video = els.lobbyVideo;
     if (video && lobbyPlaylist.length > 1) {
       const onMeta = () => {
