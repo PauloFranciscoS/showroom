@@ -6,7 +6,7 @@ import { applyLayout } from './court/layout.js';
 import { renderQr, updateQrRowVisibility } from './court/qr.js';
 import { applyResetPending, applySnapshot } from './court/scoreboard.js';
 import { els, setConnected, showDisplay, showLobby } from './dom.js';
-import { startDisplayHeartbeat, startHeartbeat } from './heartbeat.js';
+import { runDisplayHeartbeat, startDisplayHeartbeat, startHeartbeat } from './heartbeat.js';
 import { applyLobbyState } from './lobby.js';
 import { goToMode, isDisplayMode } from './mode.js';
 import { clearPendingPairing, joinPairingRoom } from './pairing.js';
@@ -61,6 +61,12 @@ export function connectSocket() {
 
   socket.on('tv:unpaired', () => {
     revokeLocalSession();
+  });
+
+  socket.on('display:refresh', () => {
+    if (app.deviceToken && isDisplayMode()) {
+      runDisplayHeartbeat();
+    }
   });
 
   socket.on('paired', async (payload) => {

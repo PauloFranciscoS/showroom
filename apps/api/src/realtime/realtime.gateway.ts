@@ -109,6 +109,13 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
     if (!(await this.tv.isKnownDeviceToken(token))) return { ok: false };
     await client.join(tokenRoom(token));
     client.data.deviceToken = token;
+    const screen = await this.prisma.displayScreen.findUnique({
+      where: { deviceToken: token },
+      select: { establishmentId: true },
+    });
+    if (screen) {
+      await client.join(`est:${screen.establishmentId}`);
+    }
     return { ok: true };
   }
 
@@ -137,6 +144,10 @@ export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect
 
   emitPaired(code: string, payload: unknown) {
     this.server.to(`pairing:${code}`).emit(WsEvents.PAIRED, payload);
+  }
+
+  emitDisplayRefresh(establishmentId: string) {
+    this.server.to(`est:${establishmentId}`).emit('display:refresh');
   }
 
   /** Desvincula TVs ainda ligadas (socket + estado no cliente). */

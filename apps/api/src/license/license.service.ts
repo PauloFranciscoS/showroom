@@ -1,13 +1,16 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
   UnauthorizedException,
+  forwardRef,
 } from '@nestjs/common';
 import { createHmac, timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { RealtimeGateway } from '../realtime/realtime.gateway';
 import type { LicenseInfo, LicenseStatus } from '@arenasport/shared';
 
 /** Claims de uma chave de licença (payload assinado pelo serviço de licenciamento). */
@@ -83,7 +86,11 @@ export function licenseWebhookCanonical(body: LicenseWebhookBody): string {
  */
 @Injectable()
 export class LicenseService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(forwardRef(() => RealtimeGateway))
+    private readonly realtime: RealtimeGateway,
+  ) {}
 
   private async establishment(establishmentId: string): Promise<EstLicenseRow> {
     const est = await this.prisma.establishment.findUnique({
@@ -175,6 +182,11 @@ export class LicenseService {
         licenseStatus: expired ? 'expired' : 'active',
       },
     });
+    await this.prisma.displayScreen.updateMany({
+      where: { establishmentId },
+      data: { contentVersion: { increment: 1 } },
+    });
+    this.realtime.emitDisplayRefresh(establishmentId);
     return this.getLicense(establishmentId);
   }
 
@@ -282,6 +294,11 @@ export class LicenseService {
         ...(typeof body.licensedTo === 'string' ? { licensedTo: body.licensedTo } : {}),
       },
     });
+    await this.prisma.displayScreen.updateMany({
+      where: { establishmentId: est.id },
+      data: { contentVersion: { increment: 1 } },
+    });
+    this.realtime.emitDisplayRefresh(est.id);
     return { ok: true };
   }
 
