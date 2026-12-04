@@ -250,10 +250,6 @@ export function AppShell({
       </nav>
 
       <div className="erp-sidebar-foot">
-        <div className="erp-user">
-          <strong>{firstNameFrom(displayUser) || displayUser}</strong>
-          <span className="muted">{admin ? 'Administrador' : 'Operador'}</span>
-        </div>
         <button
           className="btn secondary btn-sm"
           type="button"
@@ -263,17 +259,17 @@ export function AppShell({
             router.push('/login');
           }}
         >
-          Sair
+          Sair do painel
         </button>
-        {/* Quando o cabeçalho é do cliente, o produto assina aqui. */}
-        {IS_SIGNAGE && logoUrl ? (
-          <div className="erp-product-sign">
-            <BrandMark tone="inverse" />
-            <span>
-              por <strong>{PRODUCT_NAME}</strong>
+        <div className="erp-product-sign">
+          <BrandMark tone="inverse" />
+          <div style={{ minWidth: 0 }}>
+            <strong>{PRODUCT_NAME}</strong>
+            <span style={{ display: 'block', fontSize: '0.68rem', color: '#93A2BC' }}>
+              pfstech.com.br
             </span>
           </div>
-        ) : null}
+        </div>
       </div>
     </>
   );
@@ -366,7 +362,7 @@ export function AppShell({
               <div className="erp-footer-brand">
                 <BrandMark />
                 <span>
-                  {PRODUCT_NAME} © {new Date().getFullYear()}
+                  {PRODUCT_NAME} © {new Date().getFullYear()} — Um produto <a href="https://pfstech.com.br" target="_blank" rel="noreferrer" style={{ color: 'inherit', fontWeight: 600 }}>pfstech.com.br</a>
                 </span>
               </div>
               <div className="erp-footer-links">
