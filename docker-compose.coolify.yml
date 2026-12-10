@@ -7,9 +7,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-arenasport}
+      POSTGRES_USER: showroom
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-199589921807a178ef9e77e42bf276545d60}
-      POSTGRES_DB: ${POSTGRES_DB:-signage}
+      POSTGRES_DB: showroom
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -29,17 +29,17 @@ services:
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: "5432"
-      POSTGRES_USER: ${POSTGRES_USER:-arenasport}
+      POSTGRES_USER: showroom
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-199589921807a178ef9e77e42bf276545d60}
-      POSTGRES_DB: ${POSTGRES_DB:-signage}
+      POSTGRES_DB: showroom
       JWT_SECRET: ${JWT_SECRET:-lY8kbWsA7j53Nl4SrSb_UJf0JFrvB9DXtonRflzjLXkNlmqR}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-mBpdcEzeI3Exbl-bPpfzSjnckKNs6IMDC-b5G-Iu_LYjhkiP}
       DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-Kkj5njq2xMom0vDHK7EJiIZMcw0giGjVoratMAw85ETcNQdI}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@signage.local}
+      ADMIN_EMAIL: admin@showroom.local
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Showroom2026!}
-      PRODUCT_MODE: ${PRODUCT_MODE:-signage}
-      ESTABLISHMENT_NAME: ${ESTABLISHMENT_NAME:-Sinalização Digital}
-      ESTABLISHMENT_SLUG: ${ESTABLISHMENT_SLUG:-default}
+      PRODUCT_MODE: signage
+      ESTABLISHMENT_NAME: GradeVivo Showroom
+      ESTABLISHMENT_SLUG: showroom
       PORT: "3001"
       RUN_MIGRATIONS: "true"
       LOG_LEVEL: ${LOG_LEVEL:-info}
